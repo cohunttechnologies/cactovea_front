@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cactus to Leather Process</title>
+    <style>
+        :root {
+            --cactus-green: #2e5c38;
+            --earth-beige: #f4f1ea;
+            --leather-brown: #8b5a2b;
+            --text-dark: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--earth-beige);
+        }
+
+        /* Main Container - Forces Single Screen View */
+        .process-section {
+            height: 100vh;
+            /* Takes full screen height */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            overflow: hidden;
+            /* Prevents scrolling */
+        }
+
+        .header-box {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-box h2 {
+            font-size: 2.5rem;
+            color: var(--cactus-green);
+            margin-bottom: 10px;
+        }
+
+        .header-box p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* The Storytelling Cards Container */
+        .cards-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 500px;
+            /* Fixed height for the visual area */
+            gap: 15px;
+        }
+
+        /* Individual Card Style */
+        .card {
+            position: relative;
+            flex: 1;
+            /* All cards start with equal width */
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: flex 0.7s ease-in-out;
+            /* Smooth expansion animation */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Hover Effect - The Storytelling Magic */
+        .card:hover {
+            flex: 3;
+            /* Expands the hovered card to be 3x wider */
+        }
+
+        /* Overlay Gradient for readability */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 60%);
+            z-index: 1;
+        }
+
+        /* Content inside the card */
+        .card-content {
+            position: relative;
+            z-index: 2;
+            padding: 30px;
+            color: white;
+            width: 100%;
+            transform: translateY(20px);
+            transition: transform 0.5s;
+        }
+
+        .card:hover .card-content {
+            transform: translateY(0);
+        }
+
+        .step-number {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            /* Keeps title on one line */
+        }
+
+        .card-desc {
+            font-size: 16px;
+            line-height: 1.5;
+            opacity: 0;
+            /* Hidden by default */
+            max-height: 0;
+            transition: opacity 0.5s 0.2s, max-height 0.5s;
+            /* Delayed fade in */
+        }
+
+        /* Show description only on hover */
+        .card:hover .card-desc {
+            opacity: 1;
+            max-height: 100px;
+        }
+
+        /* Background Images (Using placeholders for demo) */
+        /* Replace these URLs with real images of cactus farms, drying leaves, machinery, and leather bags */
+        .step-1 {
+            background-image: url('https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=800&q=80');
+        }
+
+        .step-2 {
+            background-image: url('https://images.unsplash.com/photo-1532509854226-a2d9d8e66f8e?auto=format&fit=crop&w=800&q=80');
+        }
+
+        .step-3 {
+            background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80');
+        }
+
+        .step-4 {
+            background-image: url('https://images.unsplash.com/photo-1550920405-b3a58e8093e6?auto=format&fit=crop&w=800&q=80');
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .cards-container {
+                flex-direction: column;
+            }
+
+            .card:hover {
+                flex: 2;
+                /* Less expansion on mobile */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="process-section">
+        <div class="header-box">
+            <h2>From Plant to Purse</h2>
+            <p>Discover the sustainable art of creating organic Cactus Leather.</p>
+        </div>
+
+        <div class="cards-container">
+            <div class="card step-1">
+                <div class="card-content">
+                    <span class="step-number">Step 01</span>
+                    <h3 class="card-title">Selective Harvest</h3>
+                    <p class="card-desc">We cut only the mature leaves of the Nopal cactus, leaving the plant intact to
+                        regenerate fully every 6-8 months.</p>
+                </div>
+            </div>
+
+            <div class="card step-2">
+                <div class="card-content">
+                    <span class="step-number">Step 02</span>
+                    <h3 class="card-title">Sun Drying</h3>
+                    <p class="card-desc">The leaves are mashed and dried under the natural sun for 3 days. No ovens, no
+                        extra energy usage.</p>
+                </div>
+            </div>
+
+            <div class="card step-3">
+                <div class="card-content">
+                    <span class="step-number">Step 03</span>
+                    <h3 class="card-title">Bio-Alchemy</h3>
+                    <p class="card-desc">The organic raw material is mixed with non-toxic bio-polymers to create a
+                        durable, molecular bond.</p>
+                </div>
+            </div>
+
+            <div class="card step-4">
+                <div class="card-content">
+                    <span class="step-number">Step 04</span>
+                    <h3 class="card-title">Vegan Leather</h3>
+                    <p class="card-desc">The final result is a buttery soft, breathable, and highly durable material
+                        ready for fashion.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

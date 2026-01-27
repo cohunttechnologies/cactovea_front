@@ -1,0 +1,179 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { ArrowRight, Star, ArrowUpRight, Award, Leaf, ShieldCheck, ChevronRight, ChevronLeft } from "lucide-react";
+
+// Hero Slider Data (Using valid product IDs from lib/products.ts)
+const heroProducts = [
+    {
+        id: "tote-0",
+        name: "Tote Classic",
+        price: "₹4,000",
+        tag: "Bestseller",
+        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2000&auto=format&fit=crop"
+    },
+    {
+        id: "shoulder-1",
+        name: "Signature Satchel",
+        price: "₹4,500",
+        tag: "New Arrival",
+        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=2000&auto=format&fit=crop"
+    },
+    {
+        id: "crossbody-0",
+        name: "Crossbody Classic",
+        price: "₹4,000",
+        tag: "Trending",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=2000&auto=format&fit=crop"
+    }
+];
+
+export default function HomeFirstFold() {
+    const [currentSlide, setCurrentSlide] = useState(0);
+
+    // Auto-play Slider
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
+        }, 4000); // 4 seconds interval
+        return () => clearInterval(timer);
+    }, []);
+
+    const nextSlide = () => {
+        setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
+    };
+
+    const prevSlide = () => {
+        setCurrentSlide((prev) => (prev - 1 + heroProducts.length) % heroProducts.length);
+    };
+
+    return (
+        <section className="h-auto w-full bg-[#FAFAFA] pt-10 pb-16 px-4 md:px-8 overflow-x-hidden">
+
+            {/* 1. HERO HEADER */}
+            <div className="container mx-auto max-w-6xl">
+                <div className="flex flex-col md:flex-row items-center justify-between relative mb-12">
+
+                    {/* Left Text */}
+                    <div className="md:w-1/2 z-10 text-center md:text-left">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-gray-200 rounded-full text-xs font-bold uppercase tracking-wider text-gray-500 mb-6"
+                        >
+                            <span className="w-2 h-2 rounded-full bg-green-600"></span> New Collection 2026
+                        </motion.div>
+                        <motion.h1
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="text-5xl md:text-7xl font-serif font-medium text-[#1A1A1A] leading-[1.1] mb-6"
+                        >
+                            Grown in the Sun. <br /> <span className="italic text-[#7C9082]">Crafted for You.</span>
+                        </motion.h1>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="text-gray-500 text-lg mb-8 max-w-md mx-auto md:mx-0 leading-relaxed"
+                        >
+                            Our journey begins with organic cactus leaves, sun-dried and transformed into buttery-soft vegan leather. No chemicals, no cruelty—just pure, sustainable luxury delivered to your doorstep.
+                        </motion.p>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="flex flex-col md:flex-row items-center gap-6"
+                        >
+                            <Link href="/collections/all" className="px-8 py-4 bg-[#1A1A1A] text-white rounded-full font-medium hover:bg-gray-800 transition-all flex items-center gap-2 shadow-lg hover:shadow-xl">
+                                Start Shopping <ArrowRight className="w-4 h-4" />
+                            </Link>
+
+                            {/* TRUST BADGES (Requested by User) */}
+                            <div className="flex items-center gap-6">
+
+                                <div className="flex flex-col items-center gap-1 group">
+                                    <div className="w-12 h-12 rounded-full bg-[#E8F5E9] border border-[#A5D6A7] flex items-center justify-center text-[#2E7D32] shadow-sm group-hover:scale-110 transition-transform">
+                                        <Leaf className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] uppercase font-bold text-[#2E7D32] tracking-wider">Sustainable</span>
+                                </div>
+                                <div className="flex flex-col items-center gap-1 group">
+                                    <div className="w-12 h-12 rounded-full bg-[#E8F5E9] border border-[#A5D6A7] flex items-center justify-center text-[#2E7D32] shadow-sm group-hover:scale-110 transition-transform">
+                                        <ShieldCheck className="w-6 h-6" />
+                                    </div>
+                                    <span className="text-[10px] uppercase font-bold text-[#2E7D32] tracking-wider">Warranty</span>
+                                </div>
+                            </div>
+
+                        </motion.div>
+                    </div>
+
+                    {/* Right Hero Slider (Dynamic) */}
+                    <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
+                        <div className="relative aspect-square md:aspect-[4/3] bg-[#F0F0F0] rounded-[2rem] overflow-hidden group">
+
+                            {/* Slider Image (No Animation) */}
+                            <div className="absolute inset-0 w-full h-full z-10">
+                                <Link href={`/${heroProducts[currentSlide].id}`} className="block w-full h-full cursor-pointer">
+                                    <img
+                                        src={heroProducts[currentSlide].image}
+                                        alt={heroProducts[currentSlide].name}
+                                        className="object-cover w-full h-full mix-blend-multiply"
+                                    />
+                                </Link>
+                            </div>
+
+                            {/* Floating Info Card (Clickable) */}
+                            <Link href={`/${heroProducts[currentSlide].id}`} className="z-30">
+                                <motion.div
+                                    key={`info-${currentSlide}`}
+                                    initial={{ opacity: 0, x: 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ delay: 0.3 }}
+                                    className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-[150px] cursor-pointer hover:bg-white transition-colors"
+                                >
+                                    <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
+                                    <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
+                                    <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
+                                </motion.div>
+                            </Link>
+
+                            {/* Navigation Arrows (Hidden initially, Visible on Hover) */}
+                            <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
+                                <button onClick={(e) => { e.stopPropagation(); prevSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
+                                    <ChevronLeft className="w-5 h-5" />
+                                </button>
+                                <button onClick={(e) => { e.stopPropagation(); nextSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
+                                    <ChevronRight className="w-5 h-5" />
+                                </button>
+                            </div>
+
+
+                        </div>
+
+                        {/* Pagination Dots (Below Slider) */}
+                        <div className="flex justify-center gap-2 mt-4">
+                            {heroProducts.map((_, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => setCurrentSlide(idx)}
+                                    className={`h-2 rounded-full transition-all duration-300 ${currentSlide === idx ? "bg-[#1A1A1A] w-6" : "bg-gray-300 w-2 hover:bg-gray-400"
+                                        }`}
+                                />
+                            ))}
+                        </div>
+
+                        {/* Decorative Elements */}
+                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#DCE5DF] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+                        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#E8E0D5] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+    );
+}
