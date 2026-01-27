@@ -127,19 +127,18 @@ export default function HomeFirstFold() {
                             </div>
 
                             {/* Floating Info Card (Clickable) */}
-                            <Link href={`/${heroProducts[currentSlide].id}`} className="z-30">
-                                <motion.div
-                                    key={`info-${currentSlide}`}
-                                    initial={{ opacity: 0, x: 20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.3 }}
-                                    className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-[150px] cursor-pointer hover:bg-white transition-colors"
-                                >
-                                    <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
-                                    <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
-                                    <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
-                                </motion.div>
-                            </Link>
+                            <motion.div
+                                key={`info-${currentSlide}`}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.3 }}
+                                className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-[150px] cursor-pointer hover:bg-white transition-colors z-30"
+                                onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
+                            >
+                                <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
+                                <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
+                                <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
+                            </motion.div>
 
                             {/* Navigation Arrows (Hidden initially, Visible on Hover) */}
                             <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
