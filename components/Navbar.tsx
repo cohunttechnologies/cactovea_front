@@ -46,7 +46,6 @@ export default function Navbar() {
             </div>
 
             {/* 2. MAIN NAVIGATION */}
-            {/* 2. MAIN NAVIGATION */}
             <nav className={`sticky top-0 z-[100] w-full bg-white ${scrolled ? 'shadow-sm' : ''}`}>
                 <div className="container mx-auto px-4 md:px-8 h-[60px] md:h-auto md:py-4 flex items-center">
                     <div className="relative flex items-center justify-between w-full">
