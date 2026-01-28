@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu, User, Heart, X, Home, Globe, ChevronDown } from "lucide-react";
+import { ShoppingBag, Menu, User, Heart, X, Home, Globe, ChevronDown, Package, Tag, CircleHelp, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -130,57 +130,56 @@ export default function Navbar() {
 
                             {/* Drawer Content */}
                             <div className="flex flex-col py-2">
-
-                                {/* Section 1: Trending */}
-                                <div className="py-2 border-b border-gray-200">
-                                    <h3 className="px-5 py-2 text-[18px] font-bold text-[#1A1A1A]">Trending</h3>
-                                    <Link href="/collections/all" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        Best Sellers <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                    <Link href="/collections/new" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        New Releases <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                </div>
-
-                                {/* Section 2: Shop By Department */}
-                                <div className="py-2 border-b border-gray-200">
-                                    <h3 className="px-5 py-2 text-[18px] font-bold text-[#1A1A1A]">Shop By Department</h3>
-                                    <Link href="/collections/office" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        Office Collection <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                    <Link href="/pages/corporate" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        Corporate Gifting <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                    <Link href="/collections/accessories" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        Laptop Sleeves <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                </div>
-
-                                {/* Section 3: Programs & Features */}
-                                <div className="py-2 border-b border-gray-200">
-                                    <h3 className="px-5 py-2 text-[18px] font-bold text-[#1A1A1A]">Programs & Features</h3>
-                                    <Link href="/pages/journal" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        The Sustainable Journal <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                    <Link href="/pages/about" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        About Cactovea <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                </div>
-
-                                {/* Section 4: Settings */}
-                                <div className="py-2">
-                                    <h3 className="px-5 py-2 text-[18px] font-bold text-[#1A1A1A]">Help & Settings</h3>
-                                    <Link href="/account" onClick={() => setIsOpen(false)} className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50">
-                                        Your Account <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </Link>
-                                    <div className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50 cursor-pointer">
-                                        Customer Service <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </div>
-                                    <div className="px-5 py-3 text-[14px] text-[#1A1A1A] font-medium flex justify-between items-center bg-white hover:bg-gray-50 cursor-pointer">
-                                        Sign Out <ChevronDown className="w-4 h-4 -rotate-90 text-gray-400" />
-                                    </div>
-                                </div>
-
+                                <Link
+                                    href="/account"
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
+                                >
+                                    <Package className="w-5 h-5 text-gray-500" />
+                                    Orders
+                                </Link>
+                                <Link
+                                    href="/account?tab=wishlist"
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
+                                >
+                                    <Heart className="w-5 h-5 text-gray-500" />
+                                    Wishlist
+                                </Link>
+                                <Link
+                                    href="/offers"
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
+                                >
+                                    <Tag className="w-5 h-5 text-gray-500" />
+                                    Coupons & Offers
+                                </Link>
+                                <Link
+                                    href="/pages/contact"
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
+                                >
+                                    <CircleHelp className="w-5 h-5 text-gray-500" />
+                                    Help Center
+                                </Link>
+                                <Link
+                                    href="/account"
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
+                                >
+                                    <User className="w-5 h-5 text-gray-500" />
+                                    Profile
+                                </Link>
+                                <button
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        // Handle logout
+                                    }}
+                                    className="px-5 py-4 text-[15px] text-red-500 font-medium flex items-center gap-4 bg-white hover:bg-gray-50"
+                                >
+                                    <LogOut className="w-5 h-5" />
+                                    Logout
+                                </button>
                             </div>
                         </motion.div>
                     </>
