@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import FilterSidebar from "@/components/shop/FilterSidebar";
 import ProductCard from "@/components/shop/ProductCard";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -11,6 +11,38 @@ const products = getAllProducts();
 
 export default function ShopAllPage() {
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+    const sidebarRef = useRef<HTMLDivElement>(null);
+    const [stickyTop, setStickyTop] = useState('90px');
+
+    useEffect(() => {
+        const handleResize = () => {
+            if (sidebarRef.current) {
+                const sidebarHeight = sidebarRef.current.offsetHeight;
+                const windowHeight = window.innerHeight;
+
+                // If sidebar is taller than viewport, calculate negative top offset
+                // This makes it stick to the bottom of the viewport
+                if (sidebarHeight > windowHeight - 100) {
+                    const offset = windowHeight - sidebarHeight - 40; // 40px buffer from bottom
+                    setStickyTop(`${offset}px`);
+                } else {
+                    setStickyTop('90px'); // Standard top sticky
+                }
+            }
+        };
+
+        handleResize();
+
+        const observer = new ResizeObserver(handleResize);
+        if (sidebarRef.current) observer.observe(sidebarRef.current);
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', handleResize);
+        }
+    }, [isMobileFilterOpen]);
+
 
     return (
         <div className="bg-white min-h-screen pt-4 md:pt-8 pb-4">
@@ -46,7 +78,12 @@ export default function ShopAllPage() {
                 <div className="flex flex-col md:flex-row items-start gap-8">
 
                     {/* 3. Sidebar (Desktop) */}
-                    <div className="hidden md:block sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto w-64 flex-shrink-0 scrollbar-hide">
+                    {/* 3. Sidebar (Desktop) */}
+                    <div
+                        ref={sidebarRef}
+                        className="hidden md:block sticky w-64 flex-shrink-0 transition-all duration-300 ease-out"
+                        style={{ top: stickyTop }}
+                    >
                         <FilterSidebar />
                     </div>
 
