@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu, User, Search, X, Home, Globe, ChevronDown } from "lucide-react";
+import { ShoppingBag, Menu, User, Heart, X, Home, Globe, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -75,9 +75,9 @@ export default function Navbar() {
                         {/* RIGHT: ICONS */}
                         <div className="flex items-center justify-end gap-6 text-[#1A1A1A]">
                             <img src="/peta-vegan-logo.png" alt="PETA Approved" className="hidden md:block h-14 w-auto object-contain mr-4" />
-                            <button className="hidden md:block hover:scale-110 transition-transform">
-                                <Search className="w-5 h-5" />
-                            </button>
+                            <Link href="/account?tab=wishlist" className="hidden md:block hover:scale-110 transition-transform">
+                                <Heart className="w-5 h-5" />
+                            </Link>
                             <Link href="/account" className="hidden md:block hover:scale-110 transition-transform">
                                 <User className="w-5 h-5" />
                             </Link>

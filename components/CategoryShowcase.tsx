@@ -235,7 +235,7 @@ export default function CategoryShowcase() {
                 </div>
 
                 {/* STICKY CONTROLS CONTAINER */}
-                <div className="sticky top-[75px] z-40 bg-white pt-4 pb-4 mb-8 transition-all shadow-sm -mx-4 md:-mx-8 px-4 md:px-8">
+                <div className="sticky top-[75px] z-40 bg-white pt-4 pb-4 mb-8 transition-all border-b border-gray-100 -mx-4 md:-mx-8 px-4 md:px-8">
                     {/* Gender Switcher */}
                     <div className="flex justify-center gap-8 mb-4">
                         {["Woman", "Man"].map((gender) => (
@@ -261,7 +261,7 @@ export default function CategoryShowcase() {
                     </div>
 
                     {/* Minimalist Underline Tabs */}
-                    <div className="flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible justify-start md:justify-center gap-6 md:gap-12 border-b border-gray-100 pb-1 w-full px-4 md:px-0 scrollbar-hide [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div className="flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible justify-start md:justify-center gap-6 md:gap-12 pb-1 w-full px-4 md:px-0 scrollbar-hide [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {currentCategories.map((cat) => (
                             <button
                                 key={cat}

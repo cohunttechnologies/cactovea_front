@@ -49,6 +49,34 @@ export default function HomeFirstFold() {
         setCurrentSlide((prev) => (prev - 1 + heroProducts.length) % heroProducts.length);
     };
 
+    const [touchStart, setTouchStart] = useState<number | null>(null);
+    const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+    // Min swipe distance
+    const minSwipeDistance = 50;
+
+    const onTouchStart = (e: React.TouchEvent) => {
+        setTouchEnd(null); // Reset
+        setTouchStart(e.targetTouches[0].clientX);
+    };
+
+    const onTouchMove = (e: React.TouchEvent) => {
+        setTouchEnd(e.targetTouches[0].clientX);
+    };
+
+    const onTouchEnd = () => {
+        if (!touchStart || !touchEnd) return;
+        const distance = touchStart - touchEnd;
+        const isLeftSwipe = distance > minSwipeDistance;
+        const isRightSwipe = distance < -minSwipeDistance;
+        if (isLeftSwipe) {
+            nextSlide();
+        }
+        if (isRightSwipe) {
+            prevSlide();
+        }
+    };
+
     return (
         <section className="h-auto w-full bg-[#FAFAFA] pt-10 pb-16 px-4 md:px-8 overflow-x-hidden">
 
@@ -113,7 +141,12 @@ export default function HomeFirstFold() {
 
                     {/* Right Hero Slider (Dynamic) */}
                     <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
-                        <div className="relative aspect-square md:aspect-[4/3] bg-[#F0F0F0] rounded-[2rem] overflow-hidden group">
+                        <div
+                            className="relative aspect-square md:aspect-[4/3] bg-[#F0F0F0] rounded-[2rem] overflow-hidden group touch-pan-y"
+                            onTouchStart={onTouchStart}
+                            onTouchMove={onTouchMove}
+                            onTouchEnd={onTouchEnd}
+                        >
 
                             {/* Slider Image (No Animation) */}
                             <div className="absolute inset-0 w-full h-full z-10">
