@@ -222,7 +222,7 @@ export default function CategoryShowcase() {
     const currentCategories = genderTab === "Woman" ? womanCategories : manCategories;
 
     return (
-        <section className="py-10 bg-white px-4 md:px-8">
+        <section className="pt-4 pb-10 bg-white px-4 md:px-8">
             <div className="container mx-auto max-w-7xl">
 
                 {/* 1. HEADER & TABS */}

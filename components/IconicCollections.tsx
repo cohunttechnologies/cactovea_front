@@ -40,7 +40,7 @@ const collections = [
 
 export default function IconicCollections() {
     return (
-        <section className="py-20 bg-white px-4 md:px-8">
+        <section className="py-20 bg-[#FAFAFA] px-4 md:px-8">
             <div className="container mx-auto max-w-7xl">
 
                 {/* Header */}

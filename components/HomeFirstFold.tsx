@@ -32,14 +32,16 @@ const heroProducts = [
 
 export default function HomeFirstFold() {
     const [currentSlide, setCurrentSlide] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
 
     // Auto-play Slider
     useEffect(() => {
+        if (isPaused) return;
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
-        }, 4000); // 4 seconds interval
+        }, 5000); // 5 seconds interval
         return () => clearInterval(timer);
-    }, []);
+    }, [isPaused]);
 
     const nextSlide = () => {
         setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
@@ -56,6 +58,7 @@ export default function HomeFirstFold() {
     const minSwipeDistance = 50;
 
     const onTouchStart = (e: React.TouchEvent) => {
+        setIsPaused(true); // Pause on touch hold
         setTouchEnd(null); // Reset
         setTouchStart(e.targetTouches[0].clientX);
     };
@@ -65,6 +68,7 @@ export default function HomeFirstFold() {
     };
 
     const onTouchEnd = () => {
+        setIsPaused(false); // Resume on touch release
         if (!touchStart || !touchEnd) return;
         const distance = touchStart - touchEnd;
         const isLeftSwipe = distance > minSwipeDistance;
@@ -78,7 +82,7 @@ export default function HomeFirstFold() {
     };
 
     return (
-        <section className="h-auto w-full bg-[#FAFAFA] pt-10 pb-16 px-4 md:px-8 overflow-x-hidden">
+        <section className="h-auto w-full bg-[#FAFAFA] pt-10 pb-2 md:pb-8 px-4 md:px-8 overflow-x-hidden">
 
             {/* 1. HERO HEADER */}
             <div className="container mx-auto max-w-6xl">
@@ -146,6 +150,8 @@ export default function HomeFirstFold() {
                             onTouchStart={onTouchStart}
                             onTouchMove={onTouchMove}
                             onTouchEnd={onTouchEnd}
+                            onMouseEnter={() => setIsPaused(true)}
+                            onMouseLeave={() => setIsPaused(false)}
                         >
 
                             {/* Slider Image (No Animation) */}
