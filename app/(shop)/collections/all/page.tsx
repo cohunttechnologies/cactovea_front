@@ -12,21 +12,27 @@ const products = getAllProducts();
 export default function ShopAllPage() {
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const sidebarRef = useRef<HTMLDivElement>(null);
-    const [stickyTop, setStickyTop] = useState('90px');
+    const [stickyTop, setStickyTop] = useState('140px'); // Increased base top to account for sticky header
+    const [isHeaderSticky, setIsHeaderSticky] = useState(false);
 
     useEffect(() => {
+        const handleScroll = () => {
+            // Threshold for header becoming "sticky/minimal"
+            setIsHeaderSticky(window.scrollY > 50);
+        };
+        window.addEventListener("scroll", handleScroll);
+
         const handleResize = () => {
             if (sidebarRef.current) {
                 const sidebarHeight = sidebarRef.current.offsetHeight;
                 const windowHeight = window.innerHeight;
 
                 // If sidebar is taller than viewport, calculate negative top offset
-                // This makes it stick to the bottom of the viewport
-                if (sidebarHeight > windowHeight - 100) {
-                    const offset = windowHeight - sidebarHeight - 40; // 40px buffer from bottom
+                if (sidebarHeight > windowHeight - 150) { // Adjusted buffer
+                    const offset = windowHeight - sidebarHeight - 40;
                     setStickyTop(`${offset}px`);
                 } else {
-                    setStickyTop('90px'); // Standard top sticky
+                    setStickyTop('140px'); // Standard top sticky (Nav + Header)
                 }
             }
         };
@@ -38,6 +44,7 @@ export default function ShopAllPage() {
         window.addEventListener('resize', handleResize);
 
         return () => {
+            window.removeEventListener("scroll", handleScroll);
             observer.disconnect();
             window.removeEventListener('resize', handleResize);
         }
@@ -45,39 +52,50 @@ export default function ShopAllPage() {
 
 
     return (
-        <div className="bg-white min-h-screen pt-4 md:pt-8 pb-4">
-            <div className="container mx-auto px-4 md:px-8">
+        <div className="bg-white min-h-screen pt-4 md:pt-0 pb-4">
 
-                {/* Combined Header & Controls Bar */}
-                <div className="flex flex-col md:flex-row items-end md:items-center justify-between mb-8 pb-4 border-b border-gray-100 gap-4 mt-4 md:mt-8">
+            {/* Spacer for separating Header from Navbar (replaces margin-top) */}
+            <div className="h-4 md:h-8 w-full bg-white"></div>
 
-                    {/* Left: Title & Count */}
-                    <div className="flex items-baseline gap-2 w-full md:w-auto">
-                        <h1 className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]">Shop All Categories</h1>
-                        <span className="text-sm font-medium text-gray-500">* {products.length} Products Found</span>
-                    </div>
+            {/* Sticky Minimal Header (Full Width) */}
+            <div className={`sticky top-[58px] md:top-[65px] z-30 bg-white transition-all duration-300 ${isHeaderSticky ? 'py-2 shadow-sm border-b border-gray-100' : 'py-4'
+                }`}>
+                <div className="container mx-auto px-4 md:px-8">
+                    <div className="flex flex-col md:flex-row items-end md:items-center justify-between gap-4">
 
-                    {/* Right: Controls */}
-                    <div className="flex items-center gap-4 w-full md:w-auto justify-end">
-                        <button
-                            className="md:hidden flex items-center justify-center gap-2 w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm font-bold uppercase"
-                            onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
-                        >
-                            <SlidersHorizontal className="w-4 h-4" /> Filters
-                        </button>
+                        {/* Left: Title & Count */}
+                        <div className="flex items-baseline gap-2 w-full md:w-auto">
+                            <h1 className={`font-serif font-bold text-[#1A1A1A] transition-all origin-left ${isHeaderSticky ? 'text-xl' : 'text-2xl md:text-3xl'
+                                }`}>
+                                Shop All Categories
+                            </h1>
+                            <span className="text-sm font-medium text-gray-500">* {products.length} Products Found</span>
+                        </div>
 
-                        <div className="relative group w-full md:w-48">
-                            <button className="flex items-center justify-between w-full text-sm font-bold text-[#1A1A1A] border-b border-gray-200 pb-2 hover:border-black transition-colors">
-                                Sort by: Recommended <ChevronDown className="w-4 h-4" />
+                        {/* Right: Controls */}
+                        <div className={`grid grid-cols-2 md:flex items-center gap-4 w-full md:w-auto justify-end transition-all ${isHeaderSticky ? 'md:scale-90 md:origin-right' : ''
+                            }`}>
+                            <button
+                                className="md:hidden flex items-center justify-center gap-2 w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm font-bold uppercase hover:bg-gray-50 transition-colors"
+                                onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
+                            >
+                                <SlidersHorizontal className="w-4 h-4" /> Filters
                             </button>
-                            {/* Dropdown would go here */}
+
+                            <div className="relative group w-full md:w-48">
+                                <button className="flex items-center justify-between w-full text-sm font-bold text-[#1A1A1A] border-b border-gray-200 pb-2 hover:border-black transition-colors h-[42px]">
+                                    Sort by: Recommended <ChevronDown className="w-4 h-4" />
+                                </button>
+                                {/* Dropdown would go here */}
+                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div className="flex flex-col md:flex-row items-start gap-8">
+            <div className="container mx-auto px-4 md:px-8">
+                <div className="flex flex-col md:flex-row items-start gap-8 mt-8">
 
-                    {/* 3. Sidebar (Desktop) */}
                     {/* 3. Sidebar (Desktop) */}
                     <div
                         ref={sidebarRef}
@@ -106,7 +124,7 @@ export default function ShopAllPage() {
 
                     {/* 4. Product Grid */}
                     <div className="flex-1">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-10">
                             {products.map((product) => (
                                 <ProductCard key={product.id} item={product} />
                             ))}
