@@ -46,13 +46,14 @@ export default function Navbar() {
             </div>
 
             {/* 2. MAIN NAVIGATION */}
-            <nav className={`sticky top-0 z-[100] w-full transition-all duration-300 ${scrolled ? 'bg-white shadow-sm py-2' : 'bg-transparent py-4'}`}>
-                <div className="container mx-auto px-4 md:px-8">
-                    <div className="grid grid-cols-3 items-center">
+            {/* 2. MAIN NAVIGATION */}
+            <nav className={`sticky top-0 z-[100] w-full bg-white ${scrolled ? 'shadow-sm' : ''}`}>
+                <div className="container mx-auto px-4 md:px-8 h-[60px] md:h-auto md:py-4 flex items-center">
+                    <div className="relative flex items-center justify-between w-full">
 
                         {/* LEFT: DESKTOP MENU & MOBILE HAMBURGER */}
-                        <div className="flex items-center justify-start">
-                            <button className="md:hidden" onClick={() => setIsOpen(true)}>
+                        <div className="flex items-center gap-4">
+                            <button className="md:hidden p-1 -ml-1" onClick={() => setIsOpen(true)}>
                                 <Menu className="h-6 w-6 text-[#1A1A1A]" />
                             </button>
 
@@ -66,16 +67,18 @@ export default function Navbar() {
                         </div>
 
                         {/* CENTER: LOGO */}
-                        <div className="flex justify-center">
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:static md:translate-x-0 md:translate-y-0">
                             <Link href="/">
-                                <img src="/logo.png" alt="Cactovea Logo" className="h-16 w-auto object-contain" />
+                                <img src="/logo.png" alt="Cactovea" className="h-8 md:h-12 w-auto object-contain" />
                             </Link>
                         </div>
 
                         {/* RIGHT: ICONS */}
-                        <div className="flex items-center justify-end gap-6 text-[#1A1A1A]">
-                            <img src="/peta-vegan-logo.png" alt="PETA Approved" className="hidden md:block h-14 w-auto object-contain mr-4" />
-                            <Link href="/account?tab=wishlist" className="hidden md:block hover:scale-110 transition-transform">
+                        <div className="flex items-center gap-4 md:gap-6 text-[#1A1A1A]">
+                            <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" />
+
+
+                            <Link href="/account?tab=wishlist" className="hover:scale-110 transition-transform">
                                 <Heart className="w-5 h-5" />
                             </Link>
                             <Link href="/account" className="hidden md:block hover:scale-110 transition-transform">
