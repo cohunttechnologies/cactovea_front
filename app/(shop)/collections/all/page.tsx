@@ -13,24 +13,20 @@ export default function ShopAllPage() {
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
     return (
-        <div className="bg-white min-h-screen pt-20 pb-20"> {/* Further reduced top padding */}
-
-            {/* 1. Page Header */}
-            <div className="container mx-auto px-4 md:px-8 mb-6">
-                <div className="text-center max-w-2xl mx-auto">
-                    <span className="text-[#5C7A65] font-bold tracking-[0.2em] text-[9px] uppercase mb-1 block">Full Collection</span>
-                    <h1 className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A] mb-2">Shop All Categories</h1>
-                    <p className="text-xs text-gray-500 max-w-lg mx-auto">Explore our complete range of sustainable, vegan leather bags designed for the modern conscious consumer.</p>
-                </div>
-            </div>
-
+        <div className="bg-white min-h-screen pt-4 md:pt-8 pb-4">
             <div className="container mx-auto px-4 md:px-8">
 
-                {/* 2. Controls Bar (Sort & Mobile Filter Toggle) */}
-                <div className="flex flex-col md:flex-row items-center justify-between mb-8 pb-4 border-b border-gray-100 gap-4">
-                    <p className="text-sm font-medium text-gray-500">{products.length} Products Found</p>
+                {/* Combined Header & Controls Bar */}
+                <div className="flex flex-col md:flex-row items-end md:items-center justify-between mb-8 pb-4 border-b border-gray-100 gap-4 mt-4 md:mt-8">
 
-                    <div className="flex items-center gap-4 w-full md:w-auto">
+                    {/* Left: Title & Count */}
+                    <div className="flex items-baseline gap-2 w-full md:w-auto">
+                        <h1 className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]">Shop All Categories</h1>
+                        <span className="text-sm font-medium text-gray-500">* {products.length} Products Found</span>
+                    </div>
+
+                    {/* Right: Controls */}
+                    <div className="flex items-center gap-4 w-full md:w-auto justify-end">
                         <button
                             className="md:hidden flex items-center justify-center gap-2 w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm font-bold uppercase"
                             onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
@@ -47,10 +43,10 @@ export default function ShopAllPage() {
                     </div>
                 </div>
 
-                <div className="flex flex-col md:flex-row">
+                <div className="flex flex-col md:flex-row items-start gap-8">
 
                     {/* 3. Sidebar (Desktop) */}
-                    <div className="hidden md:block">
+                    <div className="hidden md:block sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto w-64 flex-shrink-0 scrollbar-hide">
                         <FilterSidebar />
                     </div>
 
@@ -80,7 +76,7 @@ export default function ShopAllPage() {
                         </div>
 
                         {/* Pagination (Visual Only) */}
-                        <div className="mt-16 flex justify-center gap-2">
+                        <div className="mt-8 flex justify-center gap-2">
                             <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#1A1A1A] text-white font-bold text-sm">1</button>
                             <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 font-medium text-sm transition-colors">2</button>
                             <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 font-medium text-sm transition-colors">3</button>

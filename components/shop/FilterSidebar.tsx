@@ -25,8 +25,8 @@ const filters = [
 export default function FilterSidebar() {
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({
         category: true,
-        color: true,
-        price: true
+        color: false,
+        price: false
     });
 
     const toggleSection = (id: string) => {
@@ -35,7 +35,7 @@ export default function FilterSidebar() {
 
     return (
         <aside className="w-full md:w-64 flex-shrink-0 pr-0 md:pr-8 mb-8 md:mb-0">
-            <div className="sticky top-24">
+            <div>
                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
                     <h3 className="font-serif text-xl font-bold text-[#1A1A1A]">Filters</h3>
                     <button className="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-[#5C7A65]">Clear All</button>
