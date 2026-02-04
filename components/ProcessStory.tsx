@@ -45,11 +45,11 @@ export default function ProcessStory() {
                 </div>
 
                 {/* Accordion Container */}
-                <div className="flex flex-col md:flex-row h-[450px] w-full gap-4">
+                <div className="flex flex-col md:flex-row h-112.5 w-full gap-4">
                     {steps.map((step) => (
                         <div
                             key={step.id}
-                            className={`group relative flex-1 hover:flex-[3] transition-[flex] duration-700 ease-in-out rounded-3xl overflow-hidden cursor-pointer shadow-2xl`}
+                            className={`group relative flex-1 hover:flex-3 transition-[flex] duration-700 ease-in-out rounded-3xl overflow-hidden cursor-pointer shadow-2xl`}
                         >
                             {/* Background Image */}
                             <div
@@ -58,7 +58,7 @@ export default function ProcessStory() {
                             ></div>
 
                             {/* Overlay Gradient */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 z-10"></div>
+                            <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent opacity-80 z-10"></div>
 
                             {/* Content */}
                             <div className="absolute bottom-0 left-0 w-full p-8 z-20 text-white transform translate-y-6 group-hover:translate-y-0 transition-transform duration-500 ease-out">

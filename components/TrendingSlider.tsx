@@ -59,7 +59,7 @@ export default function TrendingSlider() {
                             viewport={{ once: true }}
                             className="group relative w-72 md:w-80"
                         >
-                            <div className="relative aspect-[3/4] bg-secondary/20 rounded-lg overflow-hidden mb-4">
+                            <div className="relative aspect-3/4 bg-secondary/20 rounded-lg overflow-hidden mb-4">
                                 <img
                                     src={product.image}
                                     alt={product.name}

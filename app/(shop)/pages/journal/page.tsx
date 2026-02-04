@@ -154,7 +154,7 @@ export default function JournalPage() {
                                         transition={{ duration: 0.7 }}
                                         src={story.image}
                                         alt={story.title}
-                                        className="w-full h-[500px] object-cover"
+                                        className="w-full h-125 object-cover"
                                     />
                                 </div>
                                 <div className="pr-12">

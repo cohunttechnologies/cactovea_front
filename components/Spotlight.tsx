@@ -11,7 +11,7 @@ export default function Spotlight() {
 
                     {/* Image Side */}
                     <div className="relative order-2 md:order-1">
-                        <div className="aspect-[4/5] md:aspect-square overflow-hidden rounded-lg">
+                        <div className="aspect-4/5 md:aspect-square overflow-hidden rounded-lg">
                             <img
                                 src="https://images.unsplash.com/photo-1550525811-e5869dd03032?auto=format&fit=crop&q=80"
                                 alt="Cactovea Handbag detailed shot"

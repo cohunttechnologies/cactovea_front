@@ -51,7 +51,7 @@ export default function LifestyleGrid() {
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
                         viewport={{ once: true }}
-                        className={`group relative overflow-hidden rounded-lg aspect-[4/3] md:aspect-auto ${cat.className}`}
+                        className={`group relative overflow-hidden rounded-lg aspect-4/3 md:aspect-auto ${cat.className}`}
                     >
                         <Link href={cat.link} className="block w-full h-full">
                             <div

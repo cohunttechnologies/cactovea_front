@@ -22,7 +22,7 @@ export default function Navbar() {
         <>
             {/* 1. ANNOUNCEMENT BAR */}
             {/* 1. ANNOUNCEMENT BAR */}
-            <div className="bg-[#1A1A1A] text-white px-4 py-2 flex justify-between items-center relative z-[60]">
+            <div className="bg-[#1A1A1A] text-white px-4 py-2 flex justify-between items-center relative z-60">
                 {/* Invisible spacer to center the text */}
                 <div className="w-32 hidden md:block"></div>
 
@@ -46,8 +46,8 @@ export default function Navbar() {
             </div>
 
             {/* 2. MAIN NAVIGATION */}
-            <nav className={`sticky top-0 z-[100] w-full bg-white ${scrolled ? 'shadow-sm' : ''}`}>
-                <div className="container mx-auto px-4 md:px-8 h-[60px] md:h-auto md:py-4 flex items-center">
+            <nav className={`sticky top-0 z-100 w-full bg-white ${scrolled ? 'shadow-sm' : ''}`}>
+                <div className="container mx-auto px-4 md:px-8 h-15 md:h-auto md:py-4 flex items-center">
                     <div className="relative flex items-center justify-between w-full">
 
                         {/* LEFT: DESKTOP MENU & MOBILE HAMBURGER */}
@@ -105,7 +105,7 @@ export default function Navbar() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setIsOpen(false)}
-                            className="fixed inset-0 z-[140] bg-black/60 backdrop-blur-sm md:hidden"
+                            className="fixed inset-0 z-140 bg-black/60 backdrop-blur-sm md:hidden"
                         />
 
                         {/* Side Drawer */}
@@ -114,7 +114,7 @@ export default function Navbar() {
                             animate={{ x: 0 }}
                             exit={{ x: "-100%" }}
                             transition={{ type: "tween", duration: 0.3 }}
-                            className="fixed top-0 left-0 bottom-0 z-[150] w-[85%] max-w-[340px] bg-white flex flex-col md:hidden overflow-y-auto"
+                            className="fixed top-0 left-0 bottom-0 z-150 w-[85%] max-w-85 bg-white flex flex-col md:hidden overflow-y-auto"
                         >
                             {/* Drawer Header */}
                             <div className="bg-[#232F3E] text-white p-4 pt-12 flex items-center gap-3">

@@ -54,7 +54,7 @@ export default function IconicCollections() {
                 </div>
 
                 {/* Masonry-Style Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 h-auto md:h-[600px]">
+                <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 h-auto md:h-150">
 
                     {/* 1. Large Portrait (Left) */}
                     <Link href="/collections/totes" className="group relative md:col-span-1 md:row-span-2 overflow-hidden rounded-sm">

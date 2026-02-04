@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 export default function ShopPromoBlock({ type }: { type: 'quote' | 'image' }) {
     if (type === 'quote') {
         return (
-            <div className="h-full min-h-[400px] flex flex-col justify-center items-center bg-[#F4F1EA] p-8 text-center rounded-sm">
+            <div className="h-full min-h-100 flex flex-col justify-center items-center bg-[#F4F1EA] p-8 text-center rounded-sm">
                 <span className="text-[#5C7A65] text-4xl font-serif mb-4">"</span>
                 <p className="text-2xl font-serif italic text-[#1A1A1A] max-w-md leading-relaxed mb-6">
                     Fashion should not cost the earth. We design for the future, respecting nature at every step.
@@ -18,7 +18,7 @@ export default function ShopPromoBlock({ type }: { type: 'quote' | 'image' }) {
     }
 
     return (
-        <div className="relative h-full min-h-[400px] group overflow-hidden rounded-sm">
+        <div className="relative h-full min-h-100 group overflow-hidden rounded-sm">
             <img
                 src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&q=80"
                 alt="Editorial"

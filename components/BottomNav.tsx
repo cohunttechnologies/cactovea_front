@@ -29,7 +29,7 @@ export default function BottomNav() {
                         <Link
                             key={item.label}
                             href={item.href}
-                            className={`flex flex-col items-center gap-1 min-w-[50px] transition-colors ${isActive ? "text-[#1A1A1A]" : "text-gray-400 hover:text-gray-600"
+                            className={`flex flex-col items-center gap-1 min-w-12.5 transition-colors ${isActive ? "text-[#1A1A1A]" : "text-gray-400 hover:text-gray-600"
                                 }`}
                         >
                             <item.icon className={`w-6 h-6 ${isActive ? "fill-current" : "stroke-current"}`} strokeWidth={isActive ? 0 : 2} />

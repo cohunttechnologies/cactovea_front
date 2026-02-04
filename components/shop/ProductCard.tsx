@@ -21,7 +21,7 @@ export default function ProductCard({ item }: { item: any }) {
 
     return (
         <Link href={`/${item.id}`} className="block group cursor-pointer" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
-            <div className="relative aspect-[3/4] bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
+            <div className="relative aspect-3/4 bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
                 <img
                     src={item.images[currentImageIdx]}
                     alt={item.name}

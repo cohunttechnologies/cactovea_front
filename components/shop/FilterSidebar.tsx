@@ -34,7 +34,7 @@ export default function FilterSidebar() {
     };
 
     return (
-        <aside className="w-full md:w-64 flex-shrink-0 pr-0 md:pr-8 mb-8 md:mb-0">
+        <aside className="w-full md:w-64 shrink-0 pr-0 md:pr-8 mb-8 md:mb-0">
             <div>
                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
                     <h3 className="font-serif text-xl font-bold text-[#1A1A1A]">Filters</h3>

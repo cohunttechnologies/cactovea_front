@@ -121,7 +121,7 @@ function ProductCard({ item }: { item: any }) {
     return (
         <Link href={`/${item.id}`} className="block group cursor-pointer" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
             {/* Image Area */}
-            <div className="relative aspect-[3/4] bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
+            <div className="relative aspect-3/4 bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
                 {/* Main Image */}
                 <img
                     src={images[currentImageIdx]}
@@ -235,7 +235,7 @@ export default function CategoryShowcase() {
                 </div>
 
                 {/* STICKY CONTROLS CONTAINER */}
-                <div className="sticky top-[50px] md:top-[65px] z-40 bg-white pt-4 pb-4 mb-8 transition-all border-b border-gray-100 -mx-4 md:-mx-8 px-4 md:px-8">
+                <div className="sticky top-12.5 md:top-16.25 z-40 bg-white pt-4 pb-4 mb-8 transition-all border-b border-gray-100 -mx-4 md:-mx-8 px-4 md:px-8">
                     {/* Gender Switcher */}
                     <div className="flex justify-center gap-8 mb-4">
                         {["Woman", "Man"].map((gender) => (

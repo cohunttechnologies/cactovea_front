@@ -146,7 +146,7 @@ export default function HomeFirstFold() {
                     {/* Right Hero Slider (Dynamic) */}
                     <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
                         <div
-                            className="relative aspect-square md:aspect-[4/3] bg-[#F0F0F0] rounded-[2rem] overflow-hidden group touch-pan-y"
+                            className="relative aspect-square md:aspect-4/3 bg-[#F0F0F0] rounded-4xl overflow-hidden group touch-pan-y"
                             onTouchStart={onTouchStart}
                             onTouchMove={onTouchMove}
                             onTouchEnd={onTouchEnd}
@@ -171,7 +171,7 @@ export default function HomeFirstFold() {
                                 initial={{ opacity: 0, x: 20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: 0.3 }}
-                                className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-[150px] cursor-pointer hover:bg-white transition-colors z-30"
+                                className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-37.5 cursor-pointer hover:bg-white transition-colors z-30"
                                 onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
                             >
                                 <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>

@@ -19,7 +19,7 @@ export default function FilterBar() {
     };
 
     return (
-        <div className="sticky top-[72px] z-40 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 transition-all duration-300">
+        <div className="sticky top-18 z-40 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 transition-all duration-300">
             <div className="container mx-auto px-4 md:px-8">
                 <div className="flex flex-col md:flex-row items-center justify-between py-4 gap-4">
 

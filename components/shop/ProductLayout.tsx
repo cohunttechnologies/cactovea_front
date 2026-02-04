@@ -23,7 +23,7 @@ export default function ProductLayout({ product }: { product: Product }) {
         : null;
 
     return (
-        <div className="w-full max-w-[1800px] mx-auto px-4 py-4 bg-white min-h-screen font-sans">
+        <div className="w-full max-w-450 mx-auto px-4 py-4 bg-white min-h-screen font-sans">
             {/* Breadcrumb */}
             <div className="text-[12px] text-[#565959] mb-2 flex gap-1 px-2">
                 <span className="hover:underline cursor-pointer">Computers & Accessories</span> <span>›</span>
@@ -85,8 +85,8 @@ export default function ProductLayout({ product }: { product: Product }) {
                             }}
                         >
                             {currentImages.map((img, idx) => (
-                                <div key={idx} className="flex-none w-full snap-center aspect-[4/5] bg-gray-50 flex items-center justify-center relative overflow-hidden">
-                                    <img src={img} alt={`${product.name} ${idx}`} className="max-h-[500px] w-full object-contain" />
+                                <div key={idx} className="flex-none w-full snap-center aspect-4/5 bg-gray-50 flex items-center justify-center relative overflow-hidden">
+                                    <img src={img} alt={`${product.name} ${idx}`} className="max-h-125 w-full object-contain" />
                                 </div>
                             ))}
                         </div>
@@ -111,7 +111,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                                     key={idx}
                                     onMouseEnter={() => setCurrentImageIdx(idx)}
                                     onClick={() => setCurrentImageIdx(idx)}
-                                    className={`w-[40px] h-[40px] border rounded-[3px] overflow-hidden ${currentImageIdx === idx ? 'border-[#007185] ring-2 ring-[#007185] shadow-md' : 'border-[#888C8C] hover:border-[#1A1A1A]'}`}
+                                    className={`w-10 h-10 border rounded-[3px] overflow-hidden ${currentImageIdx === idx ? 'border-[#007185] ring-2 ring-[#007185] shadow-md' : 'border-[#888C8C] hover:border-[#1A1A1A]'}`}
                                 >
                                     <img src={img} alt="" className="w-full h-full object-contain p-0.5" />
                                 </button>
@@ -119,11 +119,11 @@ export default function ProductLayout({ product }: { product: Product }) {
                         </div>
 
                         {/* Main Image */}
-                        <div className="flex-1 relative min-h-[500px] bg-white flex items-center justify-center border border-gray-100 rounded-sm">
+                        <div className="flex-1 relative min-h-125 bg-white flex items-center justify-center border border-gray-100 rounded-sm">
                             <img
                                 src={currentImages[currentImageIdx]}
                                 alt={product.name}
-                                className="max-w-full max-h-[600px] object-contain cursor-zoom-in"
+                                className="max-w-full max-h-150 object-contain cursor-zoom-in"
                             />
                         </div>
                     </div>
@@ -136,7 +136,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                         <h1 className="hidden lg:block text-[24px] font-medium text-[#0F1111] leading-[1.2] mb-1">
                             {product.name}
                         </h1>
-                        <a href="#" className="hidden lg:block text-sm text-[#007185] hover:underline hover:text-[#C7511F] mb-3 font-medium">Visit the Cactovea Store</a>
+
 
                         <div className="hidden lg:flex items-center gap-4 mb-4">
                             <div className="flex items-center gap-1 group cursor-pointer">
@@ -148,7 +148,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                                 <ChevronDown className="w-3 h-3 text-[#565959] group-hover:text-[#1A1A1A]" />
                             </div>
                             <span className="text-sm text-[#007185] hover:underline hover:text-[#C7511F] border-l border-gray-300 pl-4">1,069 ratings</span>
-                            <span className="text-sm text-[#007185] hover:underline hover:text-[#C7511F] border-l border-gray-300 pl-4">Search this page</span>
+
                         </div>
                         <div className="text-xs text-[#565959] mt-2 lg:mt-0">100+ bought in past month</div>
                     </div>
@@ -160,7 +160,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                                 <span className="text-[#CC0C39] text-[28px] leading-[1.1] font-light">-{discountPercent}%</span>
                             )}
                             <span className="text-[28px] font-medium text-[#0F1111] leading-[1.1] flex items-start">
-                                <span className="text-[14px] leading-none relative top-[2px] mr-[1px]">₹</span>
+                                <span className="text-[14px] leading-none relative top-0.5 mr-px">₹</span>
                                 {currentPrice.toLocaleString()}
                             </span>
                         </div>
@@ -180,7 +180,7 @@ export default function ProductLayout({ product }: { product: Product }) {
 
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
                             {[1, 2, 3].map(i => (
-                                <div key={i} className="border border-gray-200 rounded-[4px] p-3 shadow-sm bg-white">
+                                <div key={i} className="border border-gray-200 rounded-sm p-3 shadow-sm bg-white">
                                     <div className="font-bold text-[13px] text-[#0F1111] mb-1">Bank Offer</div>
                                     <div className="text-[13px] text-[#565959] line-clamp-2 mb-2">Upto ₹10,000.00 discount on select Credit Cards</div>
                                     <div className="text-[13px] text-[#007185] hover:underline font-medium cursor-pointer">3 offers &gt;</div>
@@ -203,7 +203,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                                             setSelectedVariant(variant);
                                             setCurrentImageIdx(0);
                                         }}
-                                        className={`w-[45px] h-[45px] rounded-full border p-0.5 focus:outline-none relative ${selectedVariant?.colorName === variant.colorName ? 'border-[#007185] ring-1 ring-[#007185]' : 'border-gray-300 hover:border-[#1A1A1A]'}`}
+                                        className={`w-11.25 h-11.25 rounded-full border p-0.5 focus:outline-none relative ${selectedVariant?.colorName === variant.colorName ? 'border-[#007185] ring-1 ring-[#007185]' : 'border-gray-300 hover:border-[#1A1A1A]'}`}
                                     >
                                         <div className="w-full h-full rounded-full border border-gray-200 overflow-hidden">
                                             <div className="w-full h-full" style={{ backgroundColor: variant.colorCode }}></div>
@@ -213,6 +213,21 @@ export default function ProductLayout({ product }: { product: Product }) {
                             </div>
                         </div>
                     )}
+
+                    {/* Product Information - Responsible */}
+                    <div className="py-4 border-t border-gray-200 mt-4">
+                        <h3 className="font-bold text-[16px] mb-2 text-[#0F1111]">Product Information</h3>
+                        <p className="text-[14px] text-[#565959] mb-3">What makes this product Responsible?</p>
+
+                        <div className="flex gap-4">
+                            <div className="border border-gray-300 rounded-sm p-4 flex flex-col items-center justify-center w-30 h-30 bg-white">
+                                <div className="w-10 h-10 rounded-full bg-[#F2F4F8] flex items-center justify-center mb-3">
+                                    <Leaf className="w-6 h-6 text-[#0F1111] stroke-[1.5]" />
+                                </div>
+                                <span className="text-[14px] text-[#0F1111]">Vegan</span>
+                            </div>
+                        </div>
+                    </div>
 
                     {/* Features (Bullet Points) */}
                     <div className="pt-2">
@@ -230,10 +245,10 @@ export default function ProductLayout({ product }: { product: Product }) {
                 </div>
 
 
-                <div className="lg:col-span-12 lg:w-[280px] lg:col-start-10 mt-4 lg:mt-0 lg:ml-4">
-                    <div className="border border-[#D5D9D9] rounded-[8px] p-[14px] lg:sticky lg:top-24 bg-white">
+                <div className="lg:col-span-12 lg:w-70 lg:col-start-10 mt-4 lg:mt-0 lg:ml-4">
+                    <div className="border border-[#D5D9D9] rounded-lg p-3.5 lg:sticky lg:top-24 bg-white">
                         <div className="text-[28px] font-medium text-[#0F1111] mb-2 leading-none">
-                            <sup className="text-[13px] relative top-[-6px] mr-[1px]">₹</sup>
+                            <sup className="text-[13px] relative -top-1.5 mr-px">₹</sup>
                             {currentPrice.toLocaleString()}
                         </div>
                         <div className="text-[14px] font-medium text-[#0F1111] mb-2">
@@ -253,7 +268,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                             <label className="text-[12px] font-bold text-[#0F1111] block mb-1">Quantity:</label>
                             <div className="relative">
                                 <select
-                                    className="w-full appearance-none border border-[#D5D9D9] rounded-[7px] py-1.5 pl-3 pr-8 text-[13px] shadow-sm bg-[#F0F2F2] hover:bg-[#E3E6E6] focus:border-[#007185] focus:ring-[3px] focus:ring-[#C8F3FA] focus:outline-none transition-all cursor-pointer shadow-[0_2px_5px_rgba(15,17,17,0.15)]"
+                                    className="w-full appearance-none border border-[#D5D9D9] rounded-[7px] py-1.5 pl-3 pr-8 text-[13px] bg-[#F0F2F2] hover:bg-[#E3E6E6] focus:border-[#007185] focus:ring-[3px] focus:ring-[#C8F3FA] focus:outline-none transition-all cursor-pointer shadow-[0_2px_5px_rgba(15,17,17,0.15)]"
                                     value={quantity}
                                     onChange={(e) => setQuantity(Number(e.target.value))}
                                 >
@@ -263,15 +278,15 @@ export default function ProductLayout({ product }: { product: Product }) {
                             </div>
                         </div>
 
-                        <button className="w-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] h-[29px] rounded-full text-[13px] font-normal shadow-sm border-none mb-2.5 transition-colors focus:ring-2 focus:ring-[#F7CA00] focus:ring-offset-1">
+                        <button className="w-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-2.5 transition-colors focus:ring-2 focus:ring-[#F7CA00] focus:ring-offset-1">
                             Add to Cart
                         </button>
 
-                        <button className="w-full bg-[#FFA41C] hover:bg-[#FA8900] text-[#0F1111] h-[29px] rounded-full text-[13px] font-normal shadow-sm border-none mb-4 transition-colors focus:ring-2 focus:ring-[#FA8900] focus:ring-offset-1">
+                        <button className="w-full bg-[#FFA41C] hover:bg-[#FA8900] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-4 transition-colors focus:ring-2 focus:ring-[#FA8900] focus:ring-offset-1">
                             Buy Now
                         </button>
 
-                        <div className="flex items-center gap-2 text-[13px] text-[#007185] mb-4 cursor-pointer hover:underline cursor-pointer">
+                        <div className="flex items-center gap-2 text-[13px] text-[#007185] mb-4 cursor-pointer hover:underline">
                             <ShieldCheck className="w-3.5 h-3.5 text-gray-400" />
                             <span>Secure transaction</span>
                         </div>

@@ -73,7 +73,7 @@ export default function CollectionGrid() {
                     <Link
                         key={idx}
                         href={item.link}
-                        className={`group bg-white rounded-[2rem] p-8 relative overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 ${item.className}`}
+                        className={`group bg-white rounded-4xl p-8 relative overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 ${item.className}`}
                     >
                         {/* Content Top */}
                         <div className="relative z-10 flex flex-col h-full">
@@ -105,7 +105,7 @@ export default function CollectionGrid() {
                         </div>
 
                         {/* Hover Gradient Overlay */}
-                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </Link>
                 ))}
             </div>
