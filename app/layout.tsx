@@ -9,6 +9,14 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 export const metadata: Metadata = {
   title: "Cactovea | Premium Cactus Leather",
   description: "Sustainable Luxury Reimagined. 100% Vegan Leather Bags.",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
 };
 
 export default function RootLayout({
