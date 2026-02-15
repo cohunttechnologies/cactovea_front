@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     const newOrder = await tx.order.create({
       data: {
         customerId: customer.id,
-        status: paymentMethod === "COD" ? "PENDING" : "AWAITING_PAYMENT",
+        status: "PENDING",
         paymentMethod,
         subtotal,
         total,

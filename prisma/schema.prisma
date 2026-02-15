@@ -48,16 +48,17 @@ model Customer {
   isActive      Boolean   @default(true)
   isGuest       Boolean   @default(false) // For guest checkouts
   
-  addresses     Address[]
-  orders        Order[]
-  reviews       Review[]
-  cart          Cart?
-  wishlist      Wishlist?
-  couponUsages  CouponUsage[]
+  addresses      Address[]
+  orders         Order[]
+  reviews        Review[]
+  cart           Cart?
+  wishlist       Wishlist?
+  couponUsages   CouponUsage[]
+  returnRequests ReturnRequest[]
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
+
   @@index([email])
   @@index([phone])
 }
@@ -218,7 +219,8 @@ model Product {
   features       String[]         // Array of strings for features
   tags           String[]         // "Bestseller", "New"
 
-  featured       FeaturedProduct[]
+  featured          FeaturedProduct[]
+  exchangeRequests  ReturnRequest[]
 
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
@@ -252,11 +254,12 @@ model ProductVariant {
   videoUrl      String?
   isDefault     Boolean  @default(false)
 
-  images        ProductImage[]
-  featured      FeaturedProduct[]
+  images           ProductImage[]
+  featured         FeaturedProduct[]
 
-  cartItems     CartItem[]
-  orderItems    OrderItem[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  exchangeRequests ReturnRequest[]
 
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -343,9 +346,9 @@ model Order {
   customerId  String
   customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  status        String      // PENDING, AWAITING_PAYMENT, PAID, SHIPPED, DELIVERED, CANCELLED
+  status        String      // PENDING, CONFIRMED, PROCESSING, READY_TO_SHIP, SHIPPED, DELIVERED, REJECTED, CANCELLED
   paymentMethod String      @default("COD") // COD, ONLINE
-  paymentId     String?     // PhonePe transaction ID
+  paymentId     String?     // PhonePe merchantOrderId / transaction ID
   subtotal      Decimal?    // Before discounts
   total         Decimal     // After all discounts
 
@@ -354,7 +357,8 @@ model Order {
   couponDiscount Decimal?
   couponUsage    CouponUsage?
 
-  items       OrderItem[]
+  items          OrderItem[]
+  returnRequests ReturnRequest[]
 
   shippingAddressId String?
   // We should ideally snapshot the address, but for now linking to Address model or just storing ID.
@@ -368,15 +372,17 @@ model OrderItem {
   id          String   @id @default(cuid())
   orderId     String
   order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  
+
   productId   String
   product     Product  @relation(fields: [productId], references: [id])
-  
+
   variantId   String?
   variant     ProductVariant? @relation(fields: [variantId], references: [id])
-  
+
   quantity    Int
   price       Decimal  // Snapshot of price at time of order
+
+  returnItems ReturnItem[]
 }
 // Product Master Modules
 
@@ -542,4 +548,66 @@ model CouponUsage {
 
   @@index([couponId])
   @@index([customerId])
+}
+
+// Return & Exchange Management
+model ReturnRequest {
+  id              String       @id @default(cuid())
+  orderId         String
+  order           Order        @relation(fields: [orderId], references: [id])
+  customerId      String
+  customer        Customer     @relation(fields: [customerId], references: [id])
+
+  type            String       // "RETURN" or "EXCHANGE"
+  status          String       @default("OPEN")
+  // OPEN → PICKUP_SCHEDULED → PICKED_UP → RECEIVED → REFUNDED (for return)
+  // OPEN → PICKUP_SCHEDULED → PICKED_UP → RECEIVED → NEW_SHIPPED → COMPLETED (for exchange)
+  // At any point → CLOSED (admin closes/cancels)
+
+  reason          String       // defective, damaged, wrong_item, not_as_described, size_issue, other
+  description     String?
+  adminNote       String?
+
+  items           ReturnItem[]
+
+  // Exchange details (only for type = EXCHANGE)
+  exchangeProductId   String?
+  exchangeProduct     Product?         @relation(fields: [exchangeProductId], references: [id])
+  exchangeVariantId   String?
+  exchangeVariant     ProductVariant?  @relation(fields: [exchangeVariantId], references: [id])
+  exchangeShipmentId  String?
+  priceDifference     Decimal?
+
+  // Refund details
+  refundAmount    Decimal?
+  refundMethod    String?      // "ORIGINAL" (PhonePe) or "BANK_TRANSFER" (for COD)
+  refundId        String?
+  refundStatus    String?      // PENDING, PROCESSING, COMPLETED, FAILED
+
+  // Bank details (for COD refund)
+  bankAccountName   String?
+  bankAccountNumber String?
+  bankIfscCode      String?
+  bankName          String?
+
+  // Pickup tracking
+  pickupDate      DateTime?
+  pickupAwb       String?
+  receivedDate    DateTime?
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([orderId])
+  @@index([customerId])
+}
+
+model ReturnItem {
+  id              String        @id @default(cuid())
+  returnRequestId String
+  returnRequest   ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  orderItemId     String
+  orderItem       OrderItem     @relation(fields: [orderItemId], references: [id])
+  quantity        Int
+  reason          String?
 }

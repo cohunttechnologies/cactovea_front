@@ -123,10 +123,39 @@ const EMPTY_ADDRESS_FORM: AddressFormData = {
 
 const STATUS_COLORS: Record<string, string> = {
   PENDING: "text-yellow-600 bg-yellow-50",
-  PAID: "text-blue-600 bg-blue-50",
+  CONFIRMED: "text-blue-600 bg-blue-50",
+  PROCESSING: "text-indigo-600 bg-indigo-50",
+  READY_TO_SHIP: "text-cyan-600 bg-cyan-50",
   SHIPPED: "text-purple-600 bg-purple-50",
   DELIVERED: "text-green-600 bg-green-50",
   CANCELLED: "text-red-600 bg-red-50",
+  REJECTED: "text-red-600 bg-red-50",
+};
+
+const PAYMENT_BADGE: Record<string, { label: string; className: string }> = {
+  PAID: { label: "Paid", className: "text-green-600 bg-green-50" },
+  COD: { label: "COD", className: "text-amber-600 bg-amber-50" },
+  AWAITING: { label: "Awaiting Payment", className: "text-orange-600 bg-orange-50" },
+};
+
+function getPaymentBadge(order: Order) {
+  if (order.paymentMethod === "COD") return PAYMENT_BADGE.COD;
+  if (order.paymentMethod === "ONLINE") {
+    // paymentId not in list type but we can infer from status
+    return PAYMENT_BADGE.PAID;
+  }
+  return PAYMENT_BADGE.AWAITING;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  PROCESSING: "Processing",
+  READY_TO_SHIP: "Ready to Ship",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REJECTED: "Rejected",
 };
 
 function formatDate(dateStr: string) {
@@ -581,7 +610,8 @@ export default function AccountPage() {
                                   >
                                     <option value="">All Statuses</option>
                                     <option value="PENDING">Pending</option>
-                                    <option value="PAID">Paid</option>
+                                    <option value="CONFIRMED">Confirmed</option>
+                                    <option value="PROCESSING">Processing</option>
                                     <option value="SHIPPED">Shipped</option>
                                     <option value="DELIVERED">Delivered</option>
                                     <option value="CANCELLED">Cancelled</option>
@@ -672,9 +702,19 @@ export default function AccountPage() {
                                     <div className="text-right flex items-center gap-3">
                                       <div>
                                         <p className="font-medium text-[#1A1A1A]">{formatPrice(order.total)}</p>
-                                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "text-gray-600 bg-gray-50"}`}>
-                                          {order.status}
-                                        </span>
+                                        <div className="flex items-center gap-1.5 justify-end mt-1">
+                                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "text-gray-600 bg-gray-50"}`}>
+                                            {STATUS_LABELS[order.status] || order.status}
+                                          </span>
+                                          {(() => {
+                                            const pb = getPaymentBadge(order);
+                                            return (
+                                              <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${pb.className}`}>
+                                                {pb.label}
+                                              </span>
+                                            );
+                                          })()}
+                                        </div>
                                       </div>
                                       <ChevronRight className="w-4 h-4 text-gray-400" />
                                     </div>

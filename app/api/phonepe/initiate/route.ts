@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   }
 
   const order = await prisma.order.findFirst({
-    where: { id: orderId, customerId: customer.id, status: "AWAITING_PAYMENT" },
+    where: { id: orderId, customerId: customer.id, status: "PENDING", paymentMethod: "ONLINE" },
     select: { id: true, orderNumber: true, total: true },
   });
   if (!order) {

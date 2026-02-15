@@ -71,10 +71,10 @@ export async function GET(request: Request) {
       const transactionId =
         data.paymentDetails?.[0]?.transactionId || merchantOrderId;
 
+      // Only set paymentId — status stays PENDING (admin will confirm)
       await prisma.order.update({
         where: { id: orderId },
         data: {
-          status: "PAID",
           paymentId: transactionId,
         },
       });
@@ -109,10 +109,10 @@ export async function POST(request: Request) {
       const transactionId =
         data.paymentDetails?.[0]?.transactionId || merchantOrderId;
 
+      // Only set paymentId — status stays PENDING (admin will confirm)
       await prisma.order.update({
         where: { id: orderId },
         data: {
-          status: "PAID",
           paymentId: transactionId,
         },
       });
