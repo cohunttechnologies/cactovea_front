@@ -1,0 +1,545 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // url/directUrl removed, configured in prisma.config.ts
+}
+
+// Enums for Discount/Coupon
+enum DiscountType {
+  PERCENTAGE
+  FLAT
+}
+
+enum DiscountTargetType {
+  ALL_PRODUCTS
+  CATEGORY
+  SPECIFIC_PRODUCTS
+}
+
+// Core Identity
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String
+  image         String?
+  isActive      Boolean   @default(true)
+  
+  roleId        String
+  role          Role      @relation(fields: [roleId], references: [id])
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([email])
+}
+
+// Customer Model (Frontend Users)
+model Customer {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  phone         String?
+  passwordHash  String?
+  image         String?
+  isActive      Boolean   @default(true)
+  isGuest       Boolean   @default(false) // For guest checkouts
+  
+  addresses     Address[]
+  orders        Order[]
+  reviews       Review[]
+  cart          Cart?
+  wishlist      Wishlist?
+  couponUsages  CouponUsage[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([email])
+  @@index([phone])
+}
+
+model Address {
+  id             String    @id @default(cuid())
+  customerId     String
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name           String    // Recipient name
+  phone          String    // 10-digit mobile number
+  pincode        String
+  locality       String?
+  line1          String    // Address (Area and Street)
+  city           String    // City/District/Town
+  state          String
+  landmark       String?
+  alternatePhone String?
+  type           String    @default("HOME") // "HOME", "WORK"
+  isDefault      Boolean   @default(false)
+  country        String    @default("India")
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// Access Control
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique // e.g., "Super Admin", "Sales Manager"
+  description String?
+  isSystem    Boolean          @default(false) // System roles cannot be deleted
+  
+  users       User[]
+  permissions RolePermission[]
+  
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+// Granular Permissions Table
+// Maps a Role to a Module with specific capabilities
+model RolePermission {
+  id        String   @id @default(cuid())
+  
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  
+  moduleId  String
+  module    Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  
+  // Granular Actions
+  canView   Boolean  @default(false) // Can see the menu item
+  canList   Boolean  @default(false) // Can view list table
+  canRead   Boolean  @default(false) // Can view details (ID level)
+  canCreate Boolean  @default(false)
+  canUpdate Boolean  @default(false)
+  canDelete Boolean  @default(false)
+  
+  // [NEW] Dynamic Actions
+  // Stores the list of enabled actions: ["view", "create", "approve"]
+  allowedActions String[] @default([])
+
+  @@unique([roleId, moduleId]) // One permission set per module per role
+}
+
+// Application Modules (Registry)
+model Module {
+  id          String   @id @default(cuid())
+  name        String   // Display Name: "Order Management"
+  key         String   @unique // Internal ID: "orders"
+  slug        String   // URL Path: "/dashboard/modules/orders"
+  icon        String?  // Icon identifier
+  group       String   // e.g., "Main", "Settings", "Reports"
+  description String?
+  
+  // [NEW] Supported Actions
+  // Defines what actions are possible for this module
+  // Default set acts as fallback
+  actions     String[] @default(["view", "create", "update", "delete"])
+  
+  permissions RolePermission[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// E-Commerce Modules
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  products    Product[]
+  parentId    String?
+  parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+
+  discounts   Discount[]
+  coupons     Coupon[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id             String           @id @default(cuid())
+  productId      String           @unique // 6-digit product ID
+  name           String
+  slug           String           @unique
+  description    String?
+  basePrice      Decimal
+  originalPrice  Decimal?         // MRP
+  rating         Decimal          @default(0)
+  reviewCount    Int              @default(0)
+  
+  categoryId     String
+  category       Category         @relation(fields: [categoryId], references: [id])
+
+  // Master Relations
+  materialId     String?
+  material       Material?        @relation(fields: [materialId], references: [id])
+  occasionId     String?
+  occasion       Occasion?        @relation(fields: [occasionId], references: [id])
+  patternId      String?
+  pattern        Pattern?         @relation(fields: [patternId], references: [id])
+  closureId      String?
+  closure        Closure?         @relation(fields: [closureId], references: [id])
+  
+  // Extended Details
+  dimensions          String?   // LxWxH
+  weight              String?
+  hasHandle           Boolean   @default(false)
+  hasCompartment      Boolean   @default(false)
+  packContains        String?
+  isWaterResistant    Boolean   @default(false)
+  warranty            String?
+  countryOfOrigin     String?
+  manufacturerName    String?
+  manufacturerAddress String?
+  
+  // Return Policy
+  hasReturnPolicy     Boolean   @default(false)
+  returnPeriod        Int?      // In days
+  returnPolicyDesc    String?
+
+  variants       ProductVariant[]
+  images         ProductImage[]
+  reviews        Review[]
+  orderItems     OrderItem[]
+  cartItems      CartItem[]
+
+  discounts      DiscountProduct[]
+  coupons        CouponProduct[]
+  wishlistItems  WishlistItem[]
+
+  features       String[]         // Array of strings for features
+  tags           String[]         // "Bestseller", "New"
+
+  featured       FeaturedProduct[]
+
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model FeaturedProduct {
+  id        String          @id @default(cuid())
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  position  Int             @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProductVariant {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  colorName     String
+  colorCode     String?  // Hex code
+  sku           String?  @unique
+  stock         Int      @default(0)
+  
+  price         Decimal? // Override base price if different
+  originalPrice Decimal? // Variant specific MRP
+  
+  videoUrl      String?
+  isDefault     Boolean  @default(false)
+
+  images        ProductImage[]
+  featured      FeaturedProduct[]
+
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ProductImage {
+  id        String          @id @default(cuid())
+  url       String
+  altText   String?
+  productId String?
+  product   Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  title     String?
+  content   String?
+  
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
+
+model Cart {
+  id         String     @id @default(cuid())
+  customerId String?    @unique // Nullable for guest carts
+  customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items      CartItem[]
+
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Wishlist {
+  id         String         @id @default(cuid())
+  customerId String         @unique
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items      WishlistItem[]
+
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+model WishlistItem {
+  id         String    @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist  @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime  @default(now())
+
+  @@unique([wishlistId, productId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+  
+  quantity  Int
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique @default(cuid()) // Friendly ID
+  customerId  String
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  status        String      // PENDING, AWAITING_PAYMENT, PAID, SHIPPED, DELIVERED, CANCELLED
+  paymentMethod String      @default("COD") // COD, ONLINE
+  paymentId     String?     // PhonePe transaction ID
+  subtotal      Decimal?    // Before discounts
+  total         Decimal     // After all discounts
+
+  // Coupon tracking
+  couponCode     String?
+  couponDiscount Decimal?
+  couponUsage    CouponUsage?
+
+  items       OrderItem[]
+
+  shippingAddressId String?
+  // We should ideally snapshot the address, but for now linking to Address model or just storing ID.
+  // Given complexity, let's keep it simple: Assuming address ID is stored for now. logic handles validation.
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  
+  quantity    Int
+  price       Decimal  // Snapshot of price at time of order
+}
+// Product Master Modules
+
+model Material {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Occasion {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  // Tags are usually many-to-many or array. Current Product has tags String[].
+  // If we want relational tags, we need many-to-many. 
+  // For now sticking to the requested simple master structure, maybe unused relationally yet or will update Product tags later.
+  // The user asked for "Tag master" but Product model has `tags String[]`.
+  // I will leave Tag without relation for now unless I switch Product to use it.
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Pattern {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Closure {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Discount & Coupon Models
+
+model Discount {
+  id                   String             @id @default(cuid())
+  name                 String
+  code                 String             @unique
+  description          String?
+  discountType         DiscountType
+  discountValue        Decimal
+  targetType           DiscountTargetType
+  categoryId           String?
+  category             Category?          @relation(fields: [categoryId], references: [id])
+  includeSubCategories Boolean            @default(true)
+  products             DiscountProduct[]
+  startDate            DateTime
+  endDate              DateTime
+  isActive             Boolean            @default(true)
+  maxDiscountAmount    Decimal?
+  minOrderValue        Decimal?
+  priority             Int                @default(0)
+
+  // Additional Conditions
+  isLoggedInOnly       Boolean            @default(false)  // Only for logged-in users
+  minQuantity          Int?               // Minimum total items in cart
+  minCartItems         Int?               // Minimum distinct products in cart
+  allowedDays          Int[]              @default([])     // Days of week (0=Sun, 6=Sat), empty = all days
+  startTime            String?            // Start time HH:MM (e.g., "10:00")
+  endTime              String?            // End time HH:MM (e.g., "18:00")
+
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([isActive, startDate, endDate])
+  @@index([targetType])
+  @@index([categoryId])
+}
+
+model DiscountProduct {
+  id         String   @id @default(cuid())
+  discountId String
+  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([discountId, productId])
+  @@index([productId])
+}
+
+model Coupon {
+  id                   String             @id @default(cuid())
+  code                 String             @unique
+  name                 String
+  description          String?
+  discountType         DiscountType
+  discountValue        Decimal
+  targetType           DiscountTargetType
+  categoryId           String?
+  category             Category?          @relation(fields: [categoryId], references: [id])
+  includeSubCategories Boolean            @default(true)
+  products             CouponProduct[]
+  startDate            DateTime
+  endDate              DateTime
+  isActive             Boolean            @default(true)
+  maxDiscountAmount    Decimal?
+  minOrderValue        Decimal?
+  usageLimit           Int?
+  usageLimitPerUser    Int?
+  usageCount           Int                @default(0)
+  isFirstOrderOnly     Boolean            @default(false)
+  usages               CouponUsage[]
+
+  // Additional Conditions
+  isLoggedInOnly       Boolean            @default(true)   // Coupons typically require login
+  minQuantity          Int?               // Minimum total items in cart
+  minCartItems         Int?               // Minimum distinct products in cart
+  allowedDays          Int[]              @default([])     // Days of week (0=Sun, 6=Sat), empty = all days
+  startTime            String?            // Start time HH:MM (e.g., "10:00")
+  endTime              String?            // End time HH:MM (e.g., "18:00")
+  maxUsesPerDay        Int?               // Max uses per user per day
+
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([code])
+  @@index([isActive, startDate, endDate])
+}
+
+model CouponProduct {
+  id        String   @id @default(cuid())
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([couponId, productId])
+  @@index([productId])
+}
+
+model CouponUsage {
+  id             String   @id @default(cuid())
+  couponId       String
+  coupon         Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderId        String?  @unique
+  order          Order?   @relation(fields: [orderId], references: [id])
+  discountAmount Decimal
+  usedAt         DateTime @default(now())
+
+  @@index([couponId])
+  @@index([customerId])
+}

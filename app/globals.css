@@ -51,3 +51,7 @@
     color: hsl(var(--foreground));
   }
 }
+
+.grecaptcha-badge {
+  visibility: hidden !important;
+}

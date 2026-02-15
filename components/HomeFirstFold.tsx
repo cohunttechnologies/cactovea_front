@@ -5,43 +5,34 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Star, ArrowUpRight, Award, Leaf, ShieldCheck, ChevronRight, ChevronLeft } from "lucide-react";
 
-// Hero Slider Data (Using valid product IDs from lib/products.ts)
-const heroProducts = [
-    {
-        id: "tote-0",
-        name: "Tote Classic",
-        price: "₹4,000",
-        tag: "Bestseller",
-        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2000&auto=format&fit=crop"
-    },
-    {
-        id: "shoulder-1",
-        name: "Signature Satchel",
-        price: "₹4,500",
-        tag: "New Arrival",
-        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=2000&auto=format&fit=crop"
-    },
-    {
-        id: "crossbody-0",
-        name: "Crossbody Classic",
-        price: "₹4,000",
-        tag: "Trending",
-        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=2000&auto=format&fit=crop"
-    }
-];
+type HeroProduct = {
+    id: string;
+    name: string;
+    price: string;
+    tag: string;
+    image: string;
+};
 
-export default function HomeFirstFold() {
+type HomeFirstFoldProps = {
+    featuredProducts?: HeroProduct[];
+};
+
+export default function HomeFirstFold({ featuredProducts }: HomeFirstFoldProps) {
+    const featuredWithImages = featuredProducts?.filter((item) => item.image) || [];
+    const heroProducts = featuredWithImages;
+    const hasSlider = heroProducts.length > 0;
+    const hasMultipleSlides = heroProducts.length > 1;
     const [currentSlide, setCurrentSlide] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
     // Auto-play Slider
     useEffect(() => {
-        if (isPaused) return;
+        if (isPaused || !hasSlider) return;
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
         }, 5000); // 5 seconds interval
         return () => clearInterval(timer);
-    }, [isPaused]);
+    }, [isPaused, hasSlider, heroProducts.length]);
 
     const nextSlide = () => {
         setCurrentSlide((prev) => (prev + 1) % heroProducts.length);
@@ -143,71 +134,74 @@ export default function HomeFirstFold() {
                         </motion.div>
                     </div>
 
-                    {/* Right Hero Slider (Dynamic) */}
-                    <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
-                        <div
-                            className="relative aspect-square md:aspect-4/3 bg-[#F0F0F0] rounded-4xl overflow-hidden group touch-pan-y"
-                            onTouchStart={onTouchStart}
-                            onTouchMove={onTouchMove}
-                            onTouchEnd={onTouchEnd}
-                            onMouseEnter={() => setIsPaused(true)}
-                            onMouseLeave={() => setIsPaused(false)}
-                        >
-
-                            {/* Slider Image (No Animation) */}
-                            <div className="absolute inset-0 w-full h-full z-10">
-                                <Link href={`/${heroProducts[currentSlide].id}`} className="block w-full h-full cursor-pointer">
-                                    <img
-                                        src={heroProducts[currentSlide].image}
-                                        alt={heroProducts[currentSlide].name}
-                                        className="object-cover w-full h-full mix-blend-multiply"
-                                    />
-                                </Link>
-                            </div>
-
-                            {/* Floating Info Card (Clickable) */}
-                            <motion.div
-                                key={`info-${currentSlide}`}
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.3 }}
-                                className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-37.5 cursor-pointer hover:bg-white transition-colors z-30"
-                                onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
+                    {hasSlider && (
+                        <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
+                            <div
+                                className="relative aspect-square md:aspect-4/3 bg-[#F0F0F0] rounded-4xl overflow-hidden group touch-pan-y"
+                                onTouchStart={onTouchStart}
+                                onTouchMove={onTouchMove}
+                                onTouchEnd={onTouchEnd}
+                                onMouseEnter={() => setIsPaused(true)}
+                                onMouseLeave={() => setIsPaused(false)}
                             >
-                                <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
-                                <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
-                                <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
-                            </motion.div>
 
-                            {/* Navigation Arrows (Hidden initially, Visible on Hover) */}
-                            <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
-                                <button onClick={(e) => { e.stopPropagation(); prevSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
-                                    <ChevronLeft className="w-5 h-5" />
-                                </button>
-                                <button onClick={(e) => { e.stopPropagation(); nextSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
-                                    <ChevronRight className="w-5 h-5" />
-                                </button>
+                                {/* Slider Image (No Animation) */}
+                                <div className="absolute inset-0 w-full h-full z-10">
+                                    <Link href={`/${heroProducts[currentSlide].id}`} className="block w-full h-full cursor-pointer">
+                                        <img
+                                            src={heroProducts[currentSlide].image}
+                                            alt={heroProducts[currentSlide].name}
+                                            className="object-cover w-full h-full mix-blend-multiply"
+                                        />
+                                    </Link>
+                                </div>
+
+                                {/* Floating Info Card (Clickable) */}
+                                <motion.div
+                                    key={`info-${currentSlide}`}
+                                    initial={{ opacity: 0, x: 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ delay: 0.3 }}
+                                    className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-37.5 cursor-pointer hover:bg-white transition-colors z-30"
+                                    onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
+                                >
+                                    <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
+                                    <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
+                                    <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
+                                </motion.div>
+
+                                {/* Navigation Arrows (Hidden initially, Visible on Hover) */}
+                                {hasMultipleSlides && (
+                                    <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
+                                        <button onClick={(e) => { e.stopPropagation(); prevSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
+                                            <ChevronLeft className="w-5 h-5" />
+                                        </button>
+                                        <button onClick={(e) => { e.stopPropagation(); nextSlide(); }} className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md flex items-center justify-center hover:bg-white text-[#1A1A1A] pointer-events-auto transition-transform hover:scale-110">
+                                            <ChevronRight className="w-5 h-5" />
+                                        </button>
+                                    </div>
+                                )}
+
+
                             </div>
 
+                            {/* Pagination Dots (Below Slider) */}
+                            <div className="flex justify-center gap-2 mt-4">
+                                {heroProducts.map((_, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => setCurrentSlide(idx)}
+                                        className={`h-2 rounded-full transition-all duration-300 ${currentSlide === idx ? "bg-[#1A1A1A] w-6" : "bg-gray-300 w-2 hover:bg-gray-400"
+                                            }`}
+                                    />
+                                ))}
+                            </div>
 
+                            {/* Decorative Elements */}
+                            <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#DCE5DF] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+                            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#E8E0D5] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
                         </div>
-
-                        {/* Pagination Dots (Below Slider) */}
-                        <div className="flex justify-center gap-2 mt-4">
-                            {heroProducts.map((_, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setCurrentSlide(idx)}
-                                    className={`h-2 rounded-full transition-all duration-300 ${currentSlide === idx ? "bg-[#1A1A1A] w-6" : "bg-gray-300 w-2 hover:bg-gray-400"
-                                        }`}
-                                />
-                            ))}
-                        </div>
-
-                        {/* Decorative Elements */}
-                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#DCE5DF] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
-                        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#E8E0D5] rounded-full blur-3xl opacity-60 pointer-events-none"></div>
-                    </div>
+                    )}
 
                 </div>
 

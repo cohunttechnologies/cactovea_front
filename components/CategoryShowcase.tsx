@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { ShoppingBag, ArrowUpRight, Heart, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { ShoppingBag, ArrowUpRight, Heart, Star, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import AuthModal from "@/components/AuthModal";
 
 // Dummy Data Generator
 const womanCategories = ["All Bestsellers", "Tote", "Shoulder", "Top Handle", "Crossbody", "Mini & Micro", "Workwear"];
@@ -84,9 +86,48 @@ const products = allCategories.reduce((acc, cat) => {
 
 // Individual Product Card Component
 function ProductCard({ item }: { item: any }) {
+    const { data: session } = useSession();
     const [currentImageIdx, setCurrentImageIdx] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
     const [selectedVariant, setSelectedVariant] = useState(item.variants.length > 0 ? item.variants[0] : null);
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const [isInWishlist, setIsInWishlist] = useState(false);
+    const [wishlistLoading, setWishlistLoading] = useState(false);
+
+    useEffect(() => {
+        if (session?.user) {
+            fetch(`/api/wishlist?productId=${item.id}`)
+                .then(r => r.json())
+                .then(data => setIsInWishlist(data.inWishlist))
+                .catch(() => {});
+        }
+    }, [session, item.id]);
+
+    const toggleWishlist = useCallback(async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        e.preventDefault();
+
+        if (!session?.user) {
+            setIsAuthOpen(true);
+            return;
+        }
+
+        setWishlistLoading(true);
+        try {
+            if (isInWishlist) {
+                await fetch(`/api/wishlist?productId=${item.id}`, { method: "DELETE" });
+                setIsInWishlist(false);
+            } else {
+                await fetch("/api/wishlist", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ productId: item.id }),
+                });
+                setIsInWishlist(true);
+            }
+        } catch {}
+        setWishlistLoading(false);
+    }, [session, isInWishlist, item.id]);
 
     // Determine current display values
     const images = selectedVariant ? selectedVariant.images : item.images;
@@ -119,6 +160,7 @@ function ProductCard({ item }: { item: any }) {
     };
 
     return (
+        <>
         <Link href={`/${item.id}`} className="block group cursor-pointer" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
             {/* Image Area */}
             <div className="relative aspect-3/4 bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
@@ -173,8 +215,16 @@ function ProductCard({ item }: { item: any }) {
                     <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-white transition-colors shadow-lg border border-gray-100">
                         <ShoppingBag className="w-4 h-4" />
                     </button>
-                    <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#1A1A1A] hover:text-red-500 transition-colors shadow-lg border border-gray-100">
-                        <Heart className="w-4 h-4" />
+                    <button
+                        onClick={toggleWishlist}
+                        disabled={wishlistLoading}
+                        className={`w-10 h-10 bg-white rounded-full flex items-center justify-center transition-colors shadow-lg border border-gray-100 ${isInWishlist ? 'text-red-500' : 'text-[#1A1A1A] hover:text-red-500'}`}
+                    >
+                        {wishlistLoading ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                            <Heart className={`w-4 h-4 ${isInWishlist ? 'fill-current' : ''}`} />
+                        )}
                     </button>
                 </div>
             </div>
@@ -212,6 +262,8 @@ function ProductCard({ item }: { item: any }) {
                 )}
             </div>
         </Link>
+        <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} defaultTab="login" />
+        </>
     );
 }
 

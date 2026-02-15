@@ -1,18 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { Product, ProductVariant } from "@/lib/products";
-import { Star, Truck, ShieldCheck, Leaf, ShoppingBag, Heart, Check, MapPin, ChevronDown, User, Share2 } from "lucide-react";
+import { Star, Truck, ShieldCheck, Leaf, ShoppingBag, Heart, Check, ChevronDown, User, Share2, Loader2 } from "lucide-react";
+import DeliveryInfo from "./DeliveryInfo";
+import AuthModal from "@/components/AuthModal";
 import Image from "next/image";
 import ProductCard from "./ProductCard";
 import { getAllProducts } from "@/lib/products";
 
 export default function ProductLayout({ product }: { product: Product }) {
+    const { data: session } = useSession();
+    const router = useRouter();
     const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
         product.variants.length > 0 ? product.variants[0] : null
     );
     const [currentImageIdx, setCurrentImageIdx] = useState(0);
     const [quantity, setQuantity] = useState(1);
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const [isInWishlist, setIsInWishlist] = useState(false);
+    const [wishlistLoading, setWishlistLoading] = useState(false);
+    const [addingToCart, setAddingToCart] = useState(false);
+    const [addedToCart, setAddedToCart] = useState(false);
+    const [buyingNow, setBuyingNow] = useState(false);
+
+    // Check wishlist status on mount
+    useEffect(() => {
+        if (session?.user) {
+            fetch(`/api/wishlist?productId=${product.id}`)
+                .then(r => r.json())
+                .then(data => setIsInWishlist(data.inWishlist))
+                .catch(() => {});
+        }
+    }, [session, product.id]);
+
+    const toggleWishlist = useCallback(async () => {
+        if (!session?.user) {
+            setIsAuthOpen(true);
+            return;
+        }
+
+        setWishlistLoading(true);
+        try {
+            if (isInWishlist) {
+                await fetch(`/api/wishlist?productId=${product.id}`, { method: "DELETE" });
+                setIsInWishlist(false);
+            } else {
+                await fetch("/api/wishlist", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ productId: product.id }),
+                });
+                setIsInWishlist(true);
+            }
+        } catch {}
+        setWishlistLoading(false);
+    }, [session, isInWishlist, product.id]);
+
+    const addToCart = async () => {
+        if (!session?.user) {
+            setIsAuthOpen(true);
+            return;
+        }
+        setAddingToCart(true);
+        try {
+            const res = await fetch("/api/cart", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    productId: product.id,
+                    quantity,
+                }),
+            });
+            if (res.ok) {
+                setAddedToCart(true);
+                window.dispatchEvent(new Event("cart-updated"));
+                setTimeout(() => setAddedToCart(false), 2000);
+            }
+        } catch {}
+        setAddingToCart(false);
+    };
+
+    const buyNow = async () => {
+        if (!session?.user) {
+            setIsAuthOpen(true);
+            return;
+        }
+        setBuyingNow(true);
+        try {
+            const res = await fetch("/api/cart", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    productId: product.id,
+                    quantity,
+                }),
+            });
+            if (res.ok) {
+                window.dispatchEvent(new Event("cart-updated"));
+                router.push("/checkout");
+                return;
+            }
+        } catch {}
+        setBuyingNow(false);
+    };
 
     // Derived State
     const currentImages = selectedVariant ? selectedVariant.images : product.images;
@@ -65,9 +158,9 @@ export default function ProductLayout({ product }: { product: Product }) {
                             <span className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm text-gray-600">
                                 <Share2 className="w-5 h-5" />
                             </span>
-                            <span className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm text-gray-600">
-                                <Heart className="w-5 h-5" />
-                            </span>
+                            <button onClick={toggleWishlist} className={`w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm ${isInWishlist ? 'text-red-500' : 'text-gray-600'}`}>
+                                <Heart className={`w-5 h-5 ${isInWishlist ? 'fill-current' : ''}`} />
+                            </button>
                         </div>
 
                         {/* Discount Badge Overlay */}
@@ -251,16 +344,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                             <sup className="text-[13px] relative -top-1.5 mr-px">₹</sup>
                             {currentPrice.toLocaleString()}
                         </div>
-                        <div className="text-[14px] font-medium text-[#0F1111] mb-2">
-                            <span className="text-[#CC0C39]">Fastest delivery</span> <span className="font-bold">Tomorrow, 28 Jan</span>. Order within <span className="text-[#007600]">4 hrs 23 mins</span>.
-                        </div>
-                        <div className="text-[14px] text-[#0F1111] mb-4">
-                            FREE delivery <span className="font-bold">Wednesday, 29 Jan</span>.
-                            <div className="text-[#007185] hover:underline cursor-pointer flex items-center gap-1 mt-1">
-                                <MapPin className="w-3 h-3" />
-                                Deliver to Vinod - Kota 324001
-                            </div>
-                        </div>
+                        <DeliveryInfo />
 
                         <div className="text-[18px] text-[#007600] font-medium mb-4">In Stock</div>
 
@@ -278,12 +362,30 @@ export default function ProductLayout({ product }: { product: Product }) {
                             </div>
                         </div>
 
-                        <button className="w-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-2.5 transition-colors focus:ring-2 focus:ring-[#F7CA00] focus:ring-offset-1">
-                            Add to Cart
+                        <button
+                            onClick={addToCart}
+                            disabled={addingToCart || addedToCart}
+                            className="w-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-2.5 transition-colors focus:ring-2 focus:ring-[#F7CA00] focus:ring-offset-1 disabled:opacity-70 flex items-center justify-center gap-1.5"
+                        >
+                            {addingToCart ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : addedToCart ? (
+                                <><Check className="w-3.5 h-3.5 text-green-700" /> Added</>
+                            ) : (
+                                "Add to Cart"
+                            )}
                         </button>
 
-                        <button className="w-full bg-[#FFA41C] hover:bg-[#FA8900] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-4 transition-colors focus:ring-2 focus:ring-[#FA8900] focus:ring-offset-1">
-                            Buy Now
+                        <button
+                            onClick={buyNow}
+                            disabled={buyingNow}
+                            className="w-full bg-[#FFA41C] hover:bg-[#FA8900] text-[#0F1111] h-7.25 rounded-full text-[13px] font-normal shadow-sm border-none mb-4 transition-colors focus:ring-2 focus:ring-[#FA8900] focus:ring-offset-1 disabled:opacity-70 flex items-center justify-center gap-1.5"
+                        >
+                            {buyingNow ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                                "Buy Now"
+                            )}
                         </button>
 
                         <div className="flex items-center gap-2 text-[13px] text-[#007185] mb-4 cursor-pointer hover:underline">
@@ -297,8 +399,17 @@ export default function ProductLayout({ product }: { product: Product }) {
                         </div>
 
                         <div className="border-t border-[#D5D9D9] mt-4 pt-4">
-                            <button className="w-full text-left text-[13px] text-[#0F1111] hover:bg-[#F7FAFA] px-2 py-1 rounded border border-[#D5D9D9] shadow-sm bg-white">
-                                Add to Wish List
+                            <button
+                                onClick={toggleWishlist}
+                                disabled={wishlistLoading}
+                                className={`w-full text-left text-[13px] hover:bg-[#F7FAFA] px-2 py-1 rounded border shadow-sm bg-white flex items-center gap-2 ${isInWishlist ? 'text-red-500 border-red-200' : 'text-[#0F1111] border-[#D5D9D9]'}`}
+                            >
+                                {wishlistLoading ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                    <Heart className={`w-3.5 h-3.5 ${isInWishlist ? 'fill-current' : ''}`} />
+                                )}
+                                {isInWishlist ? "Added to Wish List" : "Add to Wish List"}
                             </button>
                         </div>
                     </div>
@@ -422,6 +533,7 @@ export default function ProductLayout({ product }: { product: Product }) {
                     </div>
                 </div>
             </div>
+            <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} defaultTab="login" />
         </div >
     );
 }

@@ -56,9 +56,11 @@ export default function Footer() {
 
                 <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
                     <p>&copy; {new Date().getFullYear()} Cactovea. All rights reserved.</p>
-                    <div className="flex gap-6">
+                    <div className="flex flex-wrap gap-4 md:gap-6">
                         <Link href="/policies/privacy" className="hover:text-foreground">Privacy Policy</Link>
-                        <Link href="/policies/terms" className="hover:text-foreground">Terms of Service</Link>
+                        <Link href="/policies/terms" className="hover:text-foreground">Terms & Conditions</Link>
+                        <Link href="/policies/returns" className="hover:text-foreground">Returns & Refunds</Link>
+                        <Link href="/policies/shipping" className="hover:text-foreground">Shipping Policy</Link>
                     </div>
                 </div>
             </div>

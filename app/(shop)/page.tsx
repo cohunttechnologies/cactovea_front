@@ -6,11 +6,16 @@ import InstagramGrid from "@/components/InstagramGrid";
 import HomeFirstFold from "@/components/HomeFirstFold";
 import CategoryShowcase from "@/components/CategoryShowcase";
 import IconicCollections from "@/components/IconicCollections";
+import { getFeaturedProducts } from "@/lib/queries/featured-products";
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function Home() {
+  const featuredProducts = await getFeaturedProducts();
+
   return (
     <div>
-      <HomeFirstFold />
+      <HomeFirstFold featuredProducts={featuredProducts} />
       <CategoryShowcase />
       <IconicCollections />
       <ProcessStory />

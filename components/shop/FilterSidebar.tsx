@@ -1,36 +1,45 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import type { FilterOptions, ActiveFilters } from "@/types/product";
 
-const filters = [
-    {
-        id: "category",
-        name: "Category",
-        options: ["All Bags", "Totes", "Shoulder Bags", "Crossbody", "Mini Bags", "Workwear", "Accessories"]
-    },
-    {
-        id: "color",
-        name: "Color",
-        options: ["Black", "Brown", "Green", "Beige", "Red", "White"]
-    },
-    {
-        id: "price",
-        name: "Price",
-        options: ["Under ₹3000", "₹3000 - ₹5000", "₹5000 - ₹8000", "Above ₹8000"]
-    }
+type FilterSidebarProps = {
+    filterOptions: FilterOptions;
+    activeFilters: ActiveFilters;
+    onToggleFilter: (type: "categories" | "colors" | "materials", value: string) => void;
+    onPriceChange: (min?: number, max?: number) => void;
+    onClearAll: () => void;
+};
+
+const priceRanges = [
+    { label: "Under ₹3,000", min: 0, max: 3000 },
+    { label: "₹3,000 - ₹5,000", min: 3000, max: 5000 },
+    { label: "₹5,000 - ₹8,000", min: 5000, max: 8000 },
+    { label: "Above ₹8,000", min: 8000, max: undefined },
 ];
 
-export default function FilterSidebar() {
+export default function FilterSidebar({ filterOptions, activeFilters, onToggleFilter, onPriceChange, onClearAll }: FilterSidebarProps) {
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({
         category: true,
         color: false,
-        price: false
+        material: false,
+        price: false,
     });
 
     const toggleSection = (id: string) => {
         setOpenSections(prev => ({ ...prev, [id]: !prev[id] }));
+    };
+
+    const hasActiveFilters = activeFilters.categories.length > 0 ||
+        activeFilters.colors.length > 0 ||
+        activeFilters.materials.length > 0 ||
+        activeFilters.minPrice !== undefined ||
+        activeFilters.maxPrice !== undefined;
+
+    const isPriceActive = (min: number, max?: number) => {
+        return activeFilters.minPrice === min && activeFilters.maxPrice === max;
     };
 
     return (
@@ -38,36 +47,41 @@ export default function FilterSidebar() {
             <div>
                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
                     <h3 className="font-serif text-xl font-bold text-[#1A1A1A]">Filters</h3>
-                    <button className="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-[#5C7A65]">Clear All</button>
+                    {hasActiveFilters && (
+                        <button
+                            onClick={onClearAll}
+                            className="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-[#5C7A65] transition-colors"
+                        >
+                            Clear All
+                        </button>
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-6">
-                    {filters.map((section) => (
-                        <div key={section.id} className="border-b border-gray-100 pb-6 last:border-0">
+                    {/* Category Filter */}
+                    {filterOptions.categories.length > 0 && (
+                        <div className="border-b border-gray-100 pb-6">
                             <button
-                                onClick={() => toggleSection(section.id)}
+                                onClick={() => toggleSection("category")}
                                 className="flex items-center justify-between w-full mb-4 group"
                             >
-                                <span className="text-sm font-bold uppercase tracking-wider text-[#1A1A1A] group-hover:text-[#5C7A65] transition-colors">{section.name}</span>
-                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${openSections[section.id] ? 'rotate-180' : ''}`} />
+                                <span className="text-sm font-bold uppercase tracking-wider text-[#1A1A1A] group-hover:text-[#5C7A65] transition-colors">Category</span>
+                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${openSections.category ? 'rotate-180' : ''}`} />
                             </button>
-
                             <AnimatePresence>
-                                {openSections[section.id] && (
-                                    <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: "auto", opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        className="overflow-hidden"
-                                    >
+                                {openSections.category && (
+                                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                                         <div className="flex flex-col gap-3">
-                                            {section.options.map((option, idx) => (
-                                                <label key={idx} className="flex items-center gap-3 cursor-pointer group">
+                                            {filterOptions.categories.map((cat) => (
+                                                <label key={cat.id} className="flex items-center gap-3 cursor-pointer group" onClick={() => onToggleFilter("categories", cat.slug!)}>
                                                     <div className="relative w-4 h-4 border border-gray-300 rounded-sm flex items-center justify-center group-hover:border-[#5C7A65] transition-colors">
-                                                        {/* Simulated Checkbox State (No Logic yet) */}
-                                                        {idx === 0 && section.id === 'category' && <div className="w-2.5 h-2.5 bg-[#5C7A65] rounded-[1px]"></div>}
+                                                        {activeFilters.categories.includes(cat.slug!) && (
+                                                            <div className="w-2.5 h-2.5 bg-[#5C7A65] rounded-[1px]" />
+                                                        )}
                                                     </div>
-                                                    <span className="text-sm text-gray-600 group-hover:text-[#1A1A1A] transition-colors">{option}</span>
+                                                    <span className="text-sm text-gray-600 group-hover:text-[#1A1A1A] transition-colors">
+                                                        {cat.name} <span className="text-gray-400">({cat.count})</span>
+                                                    </span>
                                                 </label>
                                             ))}
                                         </div>
@@ -75,7 +89,118 @@ export default function FilterSidebar() {
                                 )}
                             </AnimatePresence>
                         </div>
-                    ))}
+                    )}
+
+                    {/* Color Filter */}
+                    {filterOptions.colors.length > 0 && (
+                        <div className="border-b border-gray-100 pb-6">
+                            <button
+                                onClick={() => toggleSection("color")}
+                                className="flex items-center justify-between w-full mb-4 group"
+                            >
+                                <span className="text-sm font-bold uppercase tracking-wider text-[#1A1A1A] group-hover:text-[#5C7A65] transition-colors">Color</span>
+                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${openSections.color ? 'rotate-180' : ''}`} />
+                            </button>
+                            <AnimatePresence>
+                                {openSections.color && (
+                                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                                        <div className="flex flex-col gap-3">
+                                            {filterOptions.colors.map((color) => (
+                                                <label key={color.id} className="flex items-center gap-3 cursor-pointer group" onClick={() => onToggleFilter("colors", color.name)}>
+                                                    <div className="relative w-4 h-4 border border-gray-300 rounded-sm flex items-center justify-center group-hover:border-[#5C7A65] transition-colors">
+                                                        {activeFilters.colors.includes(color.name) && (
+                                                            <div className="w-2.5 h-2.5 bg-[#5C7A65] rounded-[1px]" />
+                                                        )}
+                                                    </div>
+                                                    {color.colorCode && (
+                                                        <span
+                                                            className="w-4 h-4 rounded-full border border-gray-200"
+                                                            style={{ backgroundColor: color.colorCode }}
+                                                        />
+                                                    )}
+                                                    <span className="text-sm text-gray-600 group-hover:text-[#1A1A1A] transition-colors">
+                                                        {color.name} <span className="text-gray-400">({color.count})</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
+                    )}
+
+                    {/* Material Filter */}
+                    {filterOptions.materials.length > 0 && (
+                        <div className="border-b border-gray-100 pb-6">
+                            <button
+                                onClick={() => toggleSection("material")}
+                                className="flex items-center justify-between w-full mb-4 group"
+                            >
+                                <span className="text-sm font-bold uppercase tracking-wider text-[#1A1A1A] group-hover:text-[#5C7A65] transition-colors">Material</span>
+                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${openSections.material ? 'rotate-180' : ''}`} />
+                            </button>
+                            <AnimatePresence>
+                                {openSections.material && (
+                                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                                        <div className="flex flex-col gap-3">
+                                            {filterOptions.materials.map((mat) => (
+                                                <label key={mat.id} className="flex items-center gap-3 cursor-pointer group" onClick={() => onToggleFilter("materials", mat.id)}>
+                                                    <div className="relative w-4 h-4 border border-gray-300 rounded-sm flex items-center justify-center group-hover:border-[#5C7A65] transition-colors">
+                                                        {activeFilters.materials.includes(mat.id) && (
+                                                            <div className="w-2.5 h-2.5 bg-[#5C7A65] rounded-[1px]" />
+                                                        )}
+                                                    </div>
+                                                    <span className="text-sm text-gray-600 group-hover:text-[#1A1A1A] transition-colors">
+                                                        {mat.name} <span className="text-gray-400">({mat.count})</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
+                    )}
+
+                    {/* Price Filter */}
+                    <div className="pb-6 last:border-0">
+                        <button
+                            onClick={() => toggleSection("price")}
+                            className="flex items-center justify-between w-full mb-4 group"
+                        >
+                            <span className="text-sm font-bold uppercase tracking-wider text-[#1A1A1A] group-hover:text-[#5C7A65] transition-colors">Price</span>
+                            <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${openSections.price ? 'rotate-180' : ''}`} />
+                        </button>
+                        <AnimatePresence>
+                            {openSections.price && (
+                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                                    <div className="flex flex-col gap-3">
+                                        {priceRanges.map((range) => (
+                                            <label
+                                                key={range.label}
+                                                className="flex items-center gap-3 cursor-pointer group"
+                                                onClick={() => {
+                                                    if (isPriceActive(range.min, range.max)) {
+                                                        onPriceChange(undefined, undefined);
+                                                    } else {
+                                                        onPriceChange(range.min, range.max);
+                                                    }
+                                                }}
+                                            >
+                                                <div className="relative w-4 h-4 border border-gray-300 rounded-sm flex items-center justify-center group-hover:border-[#5C7A65] transition-colors">
+                                                    {isPriceActive(range.min, range.max) && (
+                                                        <div className="w-2.5 h-2.5 bg-[#5C7A65] rounded-[1px]" />
+                                                    )}
+                                                </div>
+                                                <span className="text-sm text-gray-600 group-hover:text-[#1A1A1A] transition-colors">{range.label}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
                 </div>
             </div>
         </aside>

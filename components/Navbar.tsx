@@ -4,10 +4,19 @@ import Link from "next/link";
 import { ShoppingBag, Menu, User, Heart, X, Home, Globe, ChevronDown, Package, Tag, CircleHelp, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import AuthModal from "@/components/AuthModal";
 
-export default function Navbar() {
+export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const [authTab, setAuthTab] = useState<"login" | "signup">("login");
+    const [cartCount, setCartCount] = useState(0);
+    const { data: session } = useSession();
+    const router = useRouter();
+    const searchParams = useSearchParams();
 
     // Handle Scroll Effect
     useEffect(() => {
@@ -17,6 +26,40 @@ export default function Navbar() {
         window.addEventListener("scroll", handleScroll);
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
+
+    useEffect(() => {
+        if (searchParams.get("auth") === "login") {
+            setAuthTab("login");
+            setIsAuthOpen(true);
+        }
+    }, [searchParams]);
+
+    // Fetch cart count
+    const refreshCartCount = () => {
+        fetch("/api/cart")
+            .then((r) => r.json())
+            .then((data) => {
+                const items: { quantity: number }[] = data.items || [];
+                setCartCount(items.reduce((sum, i) => sum + i.quantity, 0));
+            })
+            .catch(() => {});
+    };
+
+    useEffect(() => {
+        refreshCartCount();
+    }, [session]);
+
+    useEffect(() => {
+        window.addEventListener("cart-updated", refreshCartCount);
+        return () => window.removeEventListener("cart-updated", refreshCartCount);
+    }, []);
+
+    const handleAccountClick = (e: React.MouseEvent) => {
+        if (session?.user) return;
+        e.preventDefault();
+        setAuthTab("login");
+        setIsAuthOpen(true);
+    };
 
     return (
         <>
@@ -60,8 +103,8 @@ export default function Navbar() {
                                 <Link href="/" className="hover:text-[#5C7A65] transition-colors"><Home className="w-4 h-4" /></Link>
                                 <Link href="/collections/all" className="hover:text-[#5C7A65] transition-colors whitespace-nowrap">Shop All</Link>
                                 <Link href="/collections/office" className="hover:text-[#5C7A65] transition-colors">Office</Link>
-                                <Link href="/pages/corporate" className="hover:text-[#5C7A65] transition-colors">Corporate</Link>
-                                <Link href="/pages/journal" className="hover:text-[#5C7A65] transition-colors">Journal</Link>
+                                <Link href="/corporate" className="hover:text-[#5C7A65] transition-colors">Corporate</Link>
+                                <Link href="/journal" className="hover:text-[#5C7A65] transition-colors">Journal</Link>
                             </div>
                         </div>
 
@@ -77,18 +120,28 @@ export default function Navbar() {
                             <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" />
 
 
-                            <Link href="/account?tab=wishlist" className="hover:scale-110 transition-transform">
+                            <Link href="/account?tab=wishlist" onClick={handleAccountClick} className="hover:scale-110 transition-transform">
                                 <Heart className="w-5 h-5" />
                             </Link>
-                            <Link href="/account" className="hidden md:block hover:scale-110 transition-transform">
-                                <User className="w-5 h-5" />
+                            <Link href="/account" onClick={handleAccountClick} className="hidden md:block hover:scale-110 transition-transform">
+                                {session?.user ? (
+                                    <div className="w-6 h-6 rounded-full bg-[#7C9082] flex items-center justify-center text-white text-[11px] font-bold leading-none">
+                                        {(session.user.name?.charAt(0) || session.user.email?.charAt(0) || "U").toUpperCase()}
+                                    </div>
+                                ) : (
+                                    <User className="w-5 h-5" />
+                                )}
                             </Link>
-                            <Link href="/cart" className="relative hover:scale-110 transition-transform">
-                                <ShoppingBag className="w-5 h-5" />
-                                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#5C7A65] text-[9px] text-white font-bold">
-                                    0
-                                </span>
-                            </Link>
+                            {!hideCart && (
+                                <Link href="/cart" className="relative hover:scale-110 transition-transform">
+                                    <ShoppingBag className="w-5 h-5" />
+                                    {cartCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#5C7A65] text-[9px] text-white font-bold">
+                                            {cartCount > 9 ? "9+" : cartCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
                         </div>
 
                     </div>
@@ -134,7 +187,16 @@ export default function Navbar() {
                             <div className="flex flex-col py-2">
                                 <Link
                                     href="/account"
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={(event) => {
+                                        if (!session?.user) {
+                                            event.preventDefault();
+                                            setIsOpen(false);
+                                            setAuthTab("login");
+                                            setIsAuthOpen(true);
+                                            return;
+                                        }
+                                        setIsOpen(false);
+                                    }}
                                     className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
                                 >
                                     <Package className="w-5 h-5 text-gray-500" />
@@ -142,7 +204,16 @@ export default function Navbar() {
                                 </Link>
                                 <Link
                                     href="/account?tab=wishlist"
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={(event) => {
+                                        if (!session?.user) {
+                                            event.preventDefault();
+                                            setIsOpen(false);
+                                            setAuthTab("login");
+                                            setIsAuthOpen(true);
+                                            return;
+                                        }
+                                        setIsOpen(false);
+                                    }}
                                     className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
                                 >
                                     <Heart className="w-5 h-5 text-gray-500" />
@@ -166,7 +237,16 @@ export default function Navbar() {
                                 </Link>
                                 <Link
                                     href="/account"
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={(event) => {
+                                        if (!session?.user) {
+                                            event.preventDefault();
+                                            setIsOpen(false);
+                                            setAuthTab("login");
+                                            setIsAuthOpen(true);
+                                            return;
+                                        }
+                                        setIsOpen(false);
+                                    }}
                                     className="px-5 py-4 text-[15px] text-[#1A1A1A] font-medium flex items-center gap-4 bg-white hover:bg-gray-50 border-b border-gray-100"
                                 >
                                     <User className="w-5 h-5 text-gray-500" />
@@ -187,6 +267,17 @@ export default function Navbar() {
                     </>
                 )}
             </AnimatePresence>
+
+            <AuthModal
+                isOpen={isAuthOpen}
+                onClose={() => {
+                    setIsAuthOpen(false);
+                    if (searchParams.get("auth") === "login") {
+                        router.replace("/");
+                    }
+                }}
+                defaultTab={authTab}
+            />
         </>
     );
 }
