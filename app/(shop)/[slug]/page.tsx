@@ -1,22 +1,44 @@
 import { getAllProducts, getProductBySlug } from "@/lib/products";
+import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductLayout from "@/components/shop/ProductLayout";
 
-// 1. Dynamic Metadata for SEO
+// 1. Dynamic Metadata for SEO — fetch from DB for admin-managed fields
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
+
+    // Try DB first for SEO fields
+    const productDelegate = (prisma as any).product;
+    if (productDelegate) {
+        try {
+            const dbProduct = await productDelegate.findUnique({
+                where: { slug },
+                select: { name: true, description: true, metaTitle: true, metaDescription: true, ogImage: true, images: { select: { url: true }, take: 1 } },
+            });
+            if (dbProduct) {
+                const firstImage = dbProduct.ogImage || dbProduct.images?.[0]?.url;
+                return {
+                    title: dbProduct.metaTitle || dbProduct.name,
+                    description: dbProduct.metaDescription || dbProduct.description || `Buy ${dbProduct.name} - Handcrafted sustainable cactus leather.`,
+                    openGraph: firstImage ? { images: [{ url: firstImage }] } : undefined,
+                    alternates: { canonical: `/${slug}` },
+                };
+            }
+        } catch {}
+    }
+
+    // Fallback to static data
     const product = getProductBySlug(slug);
     if (!product) {
         return { title: "Product Not Found | Cactovea" };
     }
 
     return {
-        title: `${product.name} | Cactovea Premium Leather`,
+        title: `${product.name}`,
         description: product.description || `Buy ${product.name} - Handcrafted sustainable cactus leather.`,
-        openGraph: {
-            images: [product.images[0]],
-        },
+        openGraph: { images: [product.images[0]] },
+        alternates: { canonical: `/${slug}` },
     };
 }
 

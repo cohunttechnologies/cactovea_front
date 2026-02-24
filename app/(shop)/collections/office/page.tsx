@@ -8,6 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
     title: "Office Collection | Cactovea Premium Cactus Leather",
     description: "Professional bags for the modern workspace. Sustainable cactus leather workwear collection.",
+    alternates: { canonical: "/collections/office" },
 };
 
 type PageProps = {

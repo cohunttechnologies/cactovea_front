@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Star, ArrowUpRight, Award, Leaf, ShieldCheck, ChevronRight, ChevronLeft } from "lucide-react";
 
 type HeroProduct = {
@@ -147,11 +148,14 @@ export default function HomeFirstFold({ featuredProducts }: HomeFirstFoldProps) 
 
                                 {/* Slider Image (No Animation) */}
                                 <div className="absolute inset-0 w-full h-full z-10">
-                                    <Link href={`/${heroProducts[currentSlide].id}`} className="block w-full h-full cursor-pointer">
-                                        <img
+                                    <Link href={`/${heroProducts[currentSlide].id}`} className="block w-full h-full cursor-pointer relative">
+                                        <Image
                                             src={heroProducts[currentSlide].image}
                                             alt={heroProducts[currentSlide].name}
-                                            className="object-cover w-full h-full mix-blend-multiply"
+                                            fill
+                                            priority
+                                            sizes="(max-width: 768px) 100vw, 50vw"
+                                            className="object-cover mix-blend-multiply"
                                         />
                                     </Link>
                                 </div>

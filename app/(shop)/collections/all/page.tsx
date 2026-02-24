@@ -8,6 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
     title: "Shop All | Cactovea Premium Cactus Leather",
     description: "Browse our complete collection of sustainable cactus leather bags and accessories.",
+    alternates: { canonical: "/collections/all" },
 };
 
 type PageProps = {

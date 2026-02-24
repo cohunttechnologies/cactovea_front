@@ -120,9 +120,6 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                             <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" />
 
 
-                            <Link href="/account?tab=wishlist" onClick={handleAccountClick} className="hover:scale-110 transition-transform">
-                                <Heart className="w-5 h-5" />
-                            </Link>
                             <Link href="/account" onClick={handleAccountClick} className="hidden md:block hover:scale-110 transition-transform">
                                 {session?.user ? (
                                     <div className="w-6 h-6 rounded-full bg-[#7C9082] flex items-center justify-center text-white text-[11px] font-bold leading-none">
@@ -131,6 +128,9 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                                 ) : (
                                     <User className="w-5 h-5" />
                                 )}
+                            </Link>
+                            <Link href="/account?tab=wishlist" onClick={handleAccountClick} className="hover:scale-110 transition-transform">
+                                <Heart className="w-5 h-5" />
                             </Link>
                             {!hideCart && (
                                 <Link href="/cart" className="relative hover:scale-110 transition-transform">

@@ -93,6 +93,11 @@ export async function GET(request: Request) {
           },
         },
       },
+      returnRequests: {
+        take: 1,
+        orderBy: { createdAt: "desc" as const },
+        select: { id: true, type: true, status: true },
+      },
     },
   });
 

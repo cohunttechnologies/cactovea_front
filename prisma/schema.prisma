@@ -161,6 +161,11 @@ model Category {
   discounts   Discount[]
   coupons     Coupon[]
 
+  // SEO
+  metaTitle       String?
+  metaDescription String?
+  ogImage         String?
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
@@ -221,6 +226,11 @@ model Product {
 
   featured          FeaturedProduct[]
   exchangeRequests  ReturnRequest[]
+
+  // SEO
+  metaTitle       String?
+  metaDescription String?
+  ogImage         String?
 
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
@@ -359,13 +369,42 @@ model Order {
 
   items          OrderItem[]
   returnRequests ReturnRequest[]
+  statusHistory  OrderStatusHistory[]
 
   shippingAddressId String?
   // We should ideally snapshot the address, but for now linking to Address model or just storing ID.
   // Given complexity, let's keep it simple: Assuming address ID is stored for now. logic handles validation.
 
+  // Cancellation details
+  cancelStatus            String?   // null | REQUESTED | APPROVED | REJECTED
+  cancelRequestedAt       DateTime?
+  cancelReason            String?
+  cancelRefundMethod      String?   // "ORIGINAL" or "BANK_TRANSFER"
+  cancelRefundStatus      String?   // PENDING, PROCESSING, COMPLETED, FAILED
+  cancelRefundId          String?
+  cancelBankAccountName   String?
+  cancelBankAccountNumber String?
+  cancelBankIfscCode      String?
+  cancelBankName          String?
+
+  // Rejection details (admin-initiated)
+  rejectReason       String?
+  rejectRefundStatus String?   // PENDING, PROCESSING, COMPLETED, FAILED
+  rejectRefundId     String?
+
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  changedAt DateTime @default(now())
+
+  @@index([orderId])
 }
 
 model OrderItem {
@@ -569,6 +608,7 @@ model ReturnRequest {
   adminNote       String?
 
   items           ReturnItem[]
+  statusHistory   ReturnStatusHistory[]
 
   // Exchange details (only for type = EXCHANGE)
   exchangeProductId   String?
@@ -602,6 +642,17 @@ model ReturnRequest {
   @@index([customerId])
 }
 
+model ReturnStatusHistory {
+  id              String        @id @default(cuid())
+  returnRequestId String
+  returnRequest   ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  status          String
+  note            String?
+  changedAt       DateTime      @default(now())
+
+  @@index([returnRequestId])
+}
+
 model ReturnItem {
   id              String        @id @default(cuid())
   returnRequestId String
@@ -610,4 +661,57 @@ model ReturnItem {
   orderItem       OrderItem     @relation(fields: [orderItemId], references: [id])
   quantity        Int
   reason          String?
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Journal {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?
+  content     String
+  category    String?
+  author      String?
+  readTime    String?
+  image       String?
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+
+  metaTitle       String?
+  metaDescription String?
+  ogImage         String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // NEW_ORDER | CANCEL_REQUEST | RETURN_REQUEST | CORPORATE_INQUIRY
+  title     String
+  body      String?
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model CorporateInquiry {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  company        String
+  phone          String?
+  quantity       String?
+  message        String
+  recaptchaScore Float?
+  status         String   @default("NEW")
+  adminNote      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

@@ -27,14 +27,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const category = await categoryDelegate.findUnique({
         where: { slug },
-        select: { name: true, description: true },
+        select: { name: true, description: true, metaTitle: true, metaDescription: true, ogImage: true },
     });
 
     if (!category) return { title: "Collection Not Found | Cactovea" };
 
     return {
-        title: `${category.name} | Cactovea Premium Cactus Leather`,
-        description: category.description || `Shop ${category.name} collection of sustainable cactus leather bags.`,
+        title: category.metaTitle || `${category.name} Collection`,
+        description: category.metaDescription || category.description || `Shop ${category.name} collection of sustainable cactus leather bags.`,
+        openGraph: category.ogImage ? { images: [{ url: category.ogImage }] } : undefined,
+        alternates: { canonical: `/collections/${slug}` },
     };
 }
 

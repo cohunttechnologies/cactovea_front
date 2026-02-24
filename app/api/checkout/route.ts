@@ -86,23 +86,29 @@ export async function POST(request: Request) {
         subtotal,
         total,
         shippingAddressId: addressId,
-        items: {
-          create: orderItems,
-        },
+        items: { create: orderItems },
+        statusHistory: { create: { status: "PENDING" } },
       },
-      select: {
-        id: true,
-        orderNumber: true,
-      },
+      select: { id: true, orderNumber: true },
     });
 
     // Clear cart items
-    await tx.cartItem.deleteMany({
-      where: { cartId: cart.id },
-    });
+    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
     return newOrder;
   });
+
+  // Create admin notification for new order (non-blocking)
+  try {
+    await prisma.notification.create({
+      data: {
+        type: 'NEW_ORDER',
+        title: 'New Order Received',
+        body: `Order #${order.orderNumber.slice(-8).toUpperCase()} — ₹${total.toLocaleString('en-IN')}`,
+        link: `/dashboard/orders/${order.id}`,
+      },
+    });
+  } catch { /* non-critical */ }
 
   return NextResponse.json({
     orderId: order.id,

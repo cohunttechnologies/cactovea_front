@@ -1,5 +1,17 @@
 import CategoryShowcase from "@/components/CategoryShowcase";
 import { LayoutGrid } from "lucide-react";
+import { getPageSeo } from "@/lib/queries/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+    const seo = await getPageSeo("categories");
+    return {
+        title: seo?.metaTitle || "All Categories",
+        description: seo?.metaDescription || "Explore our sustainable luxury cactus leather collection by category.",
+        openGraph: seo?.ogImage ? { images: [{ url: seo.ogImage }] } : undefined,
+        alternates: { canonical: "/categories" },
+    };
+}
 
 export default function CategoriesPage() {
     return (

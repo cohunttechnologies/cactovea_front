@@ -4,7 +4,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      disallow: "/",
+      allow: "/",
+      disallow: ["/api/", "/account/", "/checkout/", "/cart/"],
     },
+    sitemap: "https://cactovea.com/sitemap.xml",
   };
 }

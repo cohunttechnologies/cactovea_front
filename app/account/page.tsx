@@ -21,6 +21,12 @@ type OrderItem = {
   };
 };
 
+type ReturnRequest = {
+  id: string;
+  type: string;
+  status: string;
+};
+
 type Order = {
   id: string;
   orderNumber: string;
@@ -29,6 +35,7 @@ type Order = {
   paymentMethod?: string;
   createdAt: string;
   items: OrderItem[];
+  returnRequests?: ReturnRequest[];
 };
 
 type OrderPagination = {
@@ -156,6 +163,17 @@ const STATUS_LABELS: Record<string, string> = {
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
   REJECTED: "Rejected",
+};
+
+const RETURN_STATUS_LABELS: Record<string, string> = {
+  OPEN: "Requested",
+  PICKUP_SCHEDULED: "Pickup Scheduled",
+  PICKED_UP: "Picked Up",
+  RECEIVED: "Item Received",
+  REFUNDED: "Refunded",
+  NEW_SHIPPED: "Exchange Shipped",
+  COMPLETED: "Completed",
+  CLOSED: "Cancelled",
 };
 
 function formatDate(dateStr: string) {
@@ -687,62 +705,67 @@ export default function AccountPage() {
                           </div>
                         ) : paginatedOrders.length > 0 ? (
                           <>
-                            <div className="space-y-3">
-                              {paginatedOrders.map((order) => (
-                                <Link
-                                  key={order.id}
-                                  href={`/account/orders/${order.id}`}
-                                  className="block p-4 border border-gray-100 rounded-xl hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer"
-                                >
-                                  <div className="flex items-center justify-between mb-3">
-                                    <div>
-                                      <p className="font-medium text-[#1A1A1A]">#{order.orderNumber.slice(-8).toUpperCase()}</p>
-                                      <p className="text-sm text-gray-500">{formatDate(order.createdAt)}</p>
-                                    </div>
-                                    <div className="text-right flex items-center gap-3">
-                                      <div>
-                                        <p className="font-medium text-[#1A1A1A]">{formatPrice(order.total)}</p>
-                                        <div className="flex items-center gap-1.5 justify-end mt-1">
-                                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "text-gray-600 bg-gray-50"}`}>
-                                            {STATUS_LABELS[order.status] || order.status}
-                                          </span>
-                                          {(() => {
-                                            const pb = getPaymentBadge(order);
-                                            return (
-                                              <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${pb.className}`}>
-                                                {pb.label}
-                                              </span>
-                                            );
-                                          })()}
-                                        </div>
+                            <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+                              {paginatedOrders.map((order) => {
+                                const pb = getPaymentBadge(order);
+                                const totalQty = order.items.reduce((s, i) => s + i.quantity, 0);
+                                return (
+                                  <Link
+                                    key={order.id}
+                                    href={`/account/orders/${order.id}`}
+                                    className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+                                  >
+                                    {/* Thumbnail */}
+                                    {order.items[0]?.product.images[0] ? (
+                                      <img
+                                        src={order.items[0].product.images[0].url}
+                                        alt={order.items[0].product.name}
+                                        className="w-10 h-10 rounded-lg object-cover shrink-0 border border-gray-100"
+                                      />
+                                    ) : (
+                                      <div className="w-10 h-10 rounded-lg bg-gray-100 shrink-0 flex items-center justify-center">
+                                        <Package className="w-4 h-4 text-gray-400" />
                                       </div>
+                                    )}
+
+                                    {/* Order info */}
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium text-[#1A1A1A]">#{order.orderNumber.slice(-8).toUpperCase()}</p>
+                                      <p className="text-xs text-gray-400">{formatDate(order.createdAt)} · {totalQty} item{totalQty !== 1 ? "s" : ""}</p>
+                                      {order.returnRequests && order.returnRequests.length > 0 && (() => {
+                                        const rr = order.returnRequests[0];
+                                        const isReturn = rr.type === "RETURN";
+                                        const isClosed = rr.status === "CLOSED";
+                                        const isDone = rr.status === "REFUNDED" || rr.status === "COMPLETED";
+                                        const color = isClosed
+                                          ? "text-gray-400"
+                                          : isDone
+                                          ? "text-green-600"
+                                          : isReturn
+                                          ? "text-orange-500"
+                                          : "text-blue-500";
+                                        return (
+                                          <p className={`text-[10px] font-medium mt-0.5 ${color}`}>
+                                            {isReturn ? "↩ Return" : "⇄ Exchange"}: {RETURN_STATUS_LABELS[rr.status] || rr.status}
+                                          </p>
+                                        );
+                                      })()}
+                                    </div>
+
+                                    {/* Badges + price */}
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "text-gray-600 bg-gray-50"}`}>
+                                        {STATUS_LABELS[order.status] || order.status}
+                                      </span>
+                                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${pb.className}`}>
+                                        {pb.label}
+                                      </span>
+                                      <p className="text-sm font-semibold text-[#1A1A1A] w-16 text-right">{formatPrice(order.total)}</p>
                                       <ChevronRight className="w-4 h-4 text-gray-400" />
                                     </div>
-                                  </div>
-                                  {order.items.length > 0 && (
-                                    <div className="flex gap-2 mt-2 overflow-x-auto">
-                                      {order.items.map((item) => (
-                                        <div
-                                          key={item.id}
-                                          className="shrink-0 flex items-center gap-2 bg-gray-50 rounded-lg p-2"
-                                        >
-                                          {item.product.images[0] && (
-                                            <img
-                                              src={item.product.images[0].url}
-                                              alt={item.product.name}
-                                              className="w-10 h-10 rounded object-cover"
-                                            />
-                                          )}
-                                          <div className="min-w-0">
-                                            <p className="text-xs font-medium text-gray-700 truncate max-w-32">{item.product.name}</p>
-                                            <p className="text-[10px] text-gray-500">Qty: {item.quantity}</p>
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-                                </Link>
-                              ))}
+                                  </Link>
+                                );
+                              })}
                             </div>
 
                             {/* Pagination */}

@@ -29,6 +29,12 @@ export async function GET(
       status: true,
       paymentMethod: true,
       paymentId: true,
+      cancelStatus: true,
+      cancelRequestedAt: true,
+      cancelReason: true,
+      cancelRefundMethod: true,
+      cancelRefundStatus: true,
+      cancelRefundId: true,
       subtotal: true,
       total: true,
       couponCode: true,
@@ -49,6 +55,8 @@ export async function GET(
               basePrice: true,
               originalPrice: true,
               images: { take: 1, select: { url: true } },
+              hasReturnPolicy: true,
+              returnPeriod: true,
             },
           },
           variant: {
@@ -108,6 +116,10 @@ export async function GET(
           },
           createdAt: true,
           updatedAt: true,
+          statusHistory: {
+            orderBy: { changedAt: "asc" as const },
+            select: { id: true, status: true, changedAt: true },
+          },
         },
         orderBy: { createdAt: "desc" as const },
       },
@@ -116,6 +128,22 @@ export async function GET(
 
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
+  }
+
+  // Fetch reject fields separately (new fields — graceful fallback if client not reloaded)
+  let rejectFields: { rejectReason: string | null; rejectRefundStatus: string | null; rejectRefundId: string | null } = {
+    rejectReason: null,
+    rejectRefundStatus: null,
+    rejectRefundId: null,
+  };
+  try {
+    const rejectData = await (prisma.order as any).findUnique({
+      where: { id },
+      select: { rejectReason: true, rejectRefundStatus: true, rejectRefundId: true },
+    });
+    if (rejectData) rejectFields = rejectData;
+  } catch {
+    // Prisma client not yet updated — return nulls, will work after server restart
   }
 
   // Fetch shipping address separately
@@ -138,7 +166,7 @@ export async function GET(
     });
   }
 
-  return NextResponse.json({ ...order, shippingAddress });
+  return NextResponse.json({ ...order, ...rejectFields, shippingAddress });
 }
 
 // PATCH: Customer cancel order OR submit bank details for return
@@ -165,16 +193,17 @@ export async function PATCH(
 
   // Action: cancel order
   if (action === "cancel") {
+    const { reason } = body;
+
     const order = await prisma.order.findFirst({
       where: { id, customerId: customer.id },
-      select: { id: true, status: true },
+      select: { id: true, orderNumber: true, status: true, paymentMethod: true, paymentId: true, cancelStatus: true, total: true },
     });
 
     if (!order) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
-    // Customer can only cancel PENDING or CONFIRMED orders
     if (!["PENDING", "CONFIRMED"].includes(order.status)) {
       return NextResponse.json(
         { error: "Order cannot be cancelled at this stage" },
@@ -182,10 +211,59 @@ export async function PATCH(
       );
     }
 
-    await prisma.order.update({
-      where: { id },
-      data: { status: "CANCELLED" },
-    });
+    if (order.cancelStatus === "REQUESTED") {
+      return NextResponse.json({ error: "Cancellation request already submitted" }, { status: 400 });
+    }
+
+    // ONLINE confirmed payment → needs admin approval (money was deducted)
+    // COD or ONLINE unconfirmed (paymentId starts with ORDER_) → auto-approve
+    const isConfirmedOnlinePayment =
+      order.paymentMethod === "ONLINE" &&
+      !!order.paymentId &&
+      !order.paymentId.startsWith("ORDER_");
+
+    if (isConfirmedOnlinePayment) {
+      // Create cancel REQUEST — admin will approve/reject
+      await prisma.order.update({
+        where: { id },
+        data: {
+          cancelStatus: "REQUESTED",
+          cancelRequestedAt: new Date(),
+          cancelReason: reason || null,
+        },
+      });
+
+      // Notify admin
+      try {
+        await prisma.notification.create({
+          data: {
+            type: 'CANCEL_REQUEST',
+            title: 'Cancellation Request',
+            body: `Order #${order.orderNumber.slice(-8).toUpperCase()} — ₹${Number(order.total).toLocaleString('en-IN')}`,
+            link: `/dashboard/orders/cancel-requests`,
+          },
+        });
+      } catch { /* non-critical */ }
+
+      return NextResponse.json({ success: true, status: "REQUESTED" });
+    }
+
+    // COD or unconfirmed online → immediately cancel
+    await prisma.$transaction([
+      prisma.order.update({
+        where: { id },
+        data: {
+          status: "CANCELLED",
+          cancelStatus: "APPROVED",
+          cancelReason: reason || null,
+          cancelRefundMethod: null,
+          cancelRefundStatus: null,
+        },
+      }),
+      prisma.orderStatusHistory.create({
+        data: { orderId: id, status: "CANCELLED", note: reason || null },
+      }),
+    ]);
 
     return NextResponse.json({ success: true, status: "CANCELLED" });
   }

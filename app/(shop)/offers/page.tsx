@@ -1,5 +1,17 @@
 import { Tag, Copy } from "lucide-react";
 import Link from "next/link";
+import { getPageSeo } from "@/lib/queries/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+    const seo = await getPageSeo("offers");
+    return {
+        title: seo?.metaTitle || "Coupons & Offers",
+        description: seo?.metaDescription || "Exclusive deals and coupons on Cactovea's sustainable cactus leather bags.",
+        openGraph: seo?.ogImage ? { images: [{ url: seo.ogImage }] } : undefined,
+        alternates: { canonical: "/offers" },
+    };
+}
 
 export default function OffersPage() {
     return (

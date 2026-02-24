@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { google } from "googleapis";
+import { prisma } from "@/lib/db";
 
 const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY!;
 
@@ -173,6 +174,31 @@ export async function POST(req: NextRequest) {
                 ),
             },
         });
+
+        // Persist to DB and create admin notification (non-blocking)
+        try {
+            await prisma.corporateInquiry.create({
+                data: {
+                    name: name.trim(),
+                    email: email.trim(),
+                    company: company.trim(),
+                    phone: phone?.trim() || null,
+                    quantity: quantity || null,
+                    message: message.trim(),
+                    recaptchaScore: recaptchaData.score,
+                },
+            });
+            await prisma.notification.create({
+                data: {
+                    type: 'CORPORATE_INQUIRY',
+                    title: 'New Corporate Inquiry',
+                    body: `${company.trim()} — ${name.trim()}`,
+                    link: '/dashboard/corporate',
+                },
+            });
+        } catch {
+            // DB write failed — emails already sent, don't fail the request
+        }
 
         return NextResponse.json({ success: true, message: "Inquiry submitted successfully!" });
     } catch (error) {

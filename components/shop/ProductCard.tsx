@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { ShoppingBag, Heart, Star, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
@@ -63,10 +64,12 @@ export default function ProductCard({ item }: { item: any }) {
         <>
             <Link href={`/${item.id}`} className="block group cursor-pointer" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
                 <div className="relative aspect-3/4 bg-[#F5F5F5] overflow-hidden mb-4 rounded-sm">
-                    <img
+                    <Image
                         src={item.images[currentImageIdx]}
                         alt={item.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
 
                     {item.tag && (
