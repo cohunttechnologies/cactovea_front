@@ -10,8 +10,9 @@ import AuthModal from "@/components/AuthModal";
 // Dummy Data Generator
 const womanCategories = ["All Bestsellers", "Tote", "Shoulder", "Top Handle", "Crossbody", "Mini & Micro", "Workwear"];
 const manCategories = ["All Bestsellers", "Laptop Bags", "Briefcases", "Messengers", "Backpacks", "Wallets"];
+const comboCategories = ["All Bestsellers", "Gift Set", "Bag + Wallet", "Bag + Belt", "Travel Set", "Office Set"];
 
-const allCategories = Array.from(new Set([...womanCategories, ...manCategories]));
+const allCategories = Array.from(new Set([...womanCategories, ...manCategories, ...comboCategories]));
 
 // Pool of images to simulate multiple angles
 const imagePool = [
@@ -268,10 +269,10 @@ function ProductCard({ item }: { item: any }) {
 }
 
 export default function CategoryShowcase() {
-    const [genderTab, setGenderTab] = useState<"Woman" | "Man">("Woman");
+    const [genderTab, setGenderTab] = useState<"Woman" | "Man" | "Combo">("Woman");
     const [activeTab, setActiveTab] = useState("All Bestsellers");
 
-    const currentCategories = genderTab === "Woman" ? womanCategories : manCategories;
+    const currentCategories = genderTab === "Woman" ? womanCategories : genderTab === "Man" ? manCategories : comboCategories;
 
     return (
         <section className="pt-4 pb-10 bg-white px-4 md:px-8">
@@ -290,11 +291,11 @@ export default function CategoryShowcase() {
                 <div className="sticky top-12.5 md:top-16.25 z-40 bg-white pt-4 pb-4 mb-8 transition-all border-b border-gray-100 -mx-4 md:-mx-8 px-4 md:px-8">
                     {/* Gender Switcher */}
                     <div className="flex justify-center gap-8 mb-4">
-                        {["Woman", "Man"].map((gender) => (
+                        {["Woman", "Man", "Combo"].map((gender) => (
                             <button
                                 key={gender}
                                 onClick={() => {
-                                    setGenderTab(gender as "Woman" | "Man");
+                                    setGenderTab(gender as "Woman" | "Man" | "Combo");
                                     setActiveTab("All Bestsellers"); // Reset to All of new gender
                                     window.scrollTo({ top: window.scrollY - 1, behavior: 'smooth' }); // Trigger scroll to ensure sticky recalculation if needed
                                 }}
