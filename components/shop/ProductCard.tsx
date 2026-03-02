@@ -78,13 +78,26 @@ export default function ProductCard({ item }: { item: any }) {
                         </span>
                     )}
 
-                    {/* Rating Badge (Top Right) */}
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur px-2 py-1 rounded-full shadow-sm z-10">
+                    {/* Rating — bottom-left on mobile, top-right on desktop */}
+                    <div className="absolute bottom-2 left-2 md:bottom-auto md:left-auto md:top-3 md:right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm z-10">
                         <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                         <span className="text-[10px] font-bold text-[#1A1A1A]">{item.rating}</span>
                     </div>
 
-                    <div className={`absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+                    {/* Wishlist — always visible on mobile (top-right), hover-only on desktop (bottom) */}
+                    <button
+                        onClick={toggleWishlist}
+                        disabled={wishlistLoading}
+                        className={`md:hidden absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm [-webkit-tap-highlight-color:transparent] transition-colors ${isInWishlist ? 'text-red-500' : 'text-gray-400'}`}
+                    >
+                        {wishlistLoading
+                            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            : <Heart className={`w-3.5 h-3.5 ${isInWishlist ? 'fill-current' : ''}`} />
+                        }
+                    </button>
+
+                    {/* Desktop hover: image nav arrows */}
+                    <div className={`absolute inset-x-0 top-1/2 -translate-y-1/2 hidden md:flex justify-between px-2 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
                         <button onClick={prevImage} className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#1A1A1A] flex items-center justify-center shadow-md backdrop-blur-sm hover:scale-110 transition-transform">
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -93,13 +106,15 @@ export default function ProductCard({ item }: { item: any }) {
                         </button>
                     </div>
 
-                    <div className={`absolute bottom-16 inset-x-0 flex justify-center gap-1.5 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+                    {/* Desktop hover: image dots */}
+                    <div className={`absolute bottom-16 inset-x-0 hidden md:flex justify-center gap-1.5 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
                         {item.images.map((_: any, idx: number) => (
                             <div key={idx} className={`w-1.5 h-1.5 rounded-full shadow-sm transition-colors ${idx === currentImageIdx ? 'bg-white' : 'bg-white/50'}`} />
                         ))}
                     </div>
 
-                    <div className="absolute inset-x-0 bottom-4 flex justify-center gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0 z-20">
+                    {/* Desktop hover: action buttons (bag + heart) */}
+                    <div className="absolute inset-x-0 bottom-4 hidden md:flex justify-center gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0 z-20">
                         <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-white transition-colors shadow-lg border border-gray-100">
                             <ShoppingBag className="w-4 h-4" />
                         </button>
@@ -118,7 +133,7 @@ export default function ProductCard({ item }: { item: any }) {
                 </div>
 
                 <div className="text-center group-hover:-translate-y-1 transition-transform duration-300">
-                    <h3 className="font-serif text-lg text-[#1A1A1A] mb-1">{item.name}</h3>
+                    <h3 className="font-serif text-lg text-[#1A1A1A] mb-1 truncate">{item.name}</h3>
                     <div className="flex flex-col items-center gap-1 mb-2">
                         <div className="flex items-center gap-2">
                             <span className={`text-sm font-medium ${item.originalPrice ? 'text-[#D32F2F]' : 'text-gray-900'}`}>

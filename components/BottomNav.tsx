@@ -4,42 +4,48 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, ShoppingBag, LayoutGrid, Tag, User } from "lucide-react";
 
+const navItems = [
+    { label: "Home",     href: "/",               icon: Home },
+    { label: "Store",    href: "/collections/all", icon: ShoppingBag },
+    { label: "Category", href: "/categories",      icon: LayoutGrid },
+    { label: "Offers",   href: "/offers",          icon: Tag },
+    { label: "Account",  href: "/account",         icon: User },
+];
+
 export default function BottomNav() {
     const pathname = usePathname();
 
-    // Hide on login/signup/checkout
-    if (["/login", "/signup", "/checkout"].includes(pathname)) {
-        return null;
-    }
-
-    const navItems = [
-        { label: "Home", href: "/", icon: Home },
-        { label: "Store", href: "/collections/all", icon: ShoppingBag },
-        { label: "Category", href: "/categories", icon: LayoutGrid }, // Or Grid
-        { label: "Offers", href: "/offers", icon: Tag },
-        { label: "Account", href: "/account", icon: User },
-    ];
+    if (["/login", "/signup", "/checkout"].includes(pathname)) return null;
 
     return (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 pt-2 px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-            <div className="flex justify-between items-center pb-2">
-                {navItems.map((item) => {
-                    const isActive = pathname === item.href;
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-1px_0_0_rgba(0,0,0,0.06)]">
+            <div className="flex justify-around items-end px-2 pt-2 pb-2">
+                {navItems.map(({ label, href, icon: Icon }) => {
+                    const isActive = pathname === href ||
+                        (href !== "/" && pathname.startsWith(href));
+
                     return (
                         <Link
-                            key={item.label}
-                            href={item.href}
-                            className={`flex flex-col items-center gap-1 min-w-12.5 transition-colors ${isActive ? "text-[#1A1A1A]" : "text-gray-400 hover:text-gray-600"
-                                }`}
+                            key={label}
+                            href={href}
+                            className="flex flex-col items-center gap-0.5 flex-1 [-webkit-tap-highlight-color:transparent] active:opacity-70 transition-opacity"
                         >
-                            <item.icon className={`w-6 h-6 ${isActive ? "fill-current" : "stroke-current"}`} strokeWidth={isActive ? 0 : 2} />
-                            <span className="text-[10px] font-medium tracking-wide">{item.label}</span>
+                            {/* Pill highlight behind icon when active */}
+                            <div className={`flex items-center justify-center w-12 h-7 rounded-full transition-all duration-200 ${isActive ? "bg-[#5C7A65]/15" : ""}`}>
+                                <Icon
+                                    className={`w-[1.15rem] h-[1.15rem] transition-colors duration-200 ${isActive ? "text-[#5C7A65]" : "text-gray-400"}`}
+                                    strokeWidth={isActive ? 2.2 : 1.6}
+                                />
+                            </div>
+                            <span className={`text-[10px] tracking-wide transition-colors duration-200 ${isActive ? "text-[#5C7A65] font-bold" : "text-gray-400 font-medium"}`}>
+                                {label}
+                            </span>
                         </Link>
                     );
                 })}
             </div>
-            {/* Safe area spacer */}
-            <div className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)]"></div>
+            {/* iOS safe area */}
+            <div style={{ height: "env(safe-area-inset-bottom)" }} />
         </div>
     );
 }

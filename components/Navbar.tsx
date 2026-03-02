@@ -95,8 +95,11 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
 
                         {/* LEFT: DESKTOP MENU & MOBILE HAMBURGER */}
                         <div className="flex items-center gap-4">
-                            <button className="md:hidden p-1 -ml-1" onClick={() => setIsOpen(true)}>
-                                <Menu className="h-6 w-6 text-[#1A1A1A]" />
+                            <button
+                                className="md:hidden flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors [-webkit-tap-highlight-color:transparent] -ml-1"
+                                onClick={() => setIsOpen(true)}
+                            >
+                                <Menu className="h-5 w-5 text-[#1A1A1A]" />
                             </button>
 
                             <div className="hidden md:flex gap-8 text-xs font-bold tracking-widest uppercase text-[#1A1A1A]">
@@ -116,11 +119,15 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                         </div>
 
                         {/* RIGHT: ICONS */}
-                        <div className="flex items-center gap-4 md:gap-6 text-[#1A1A1A]">
+                        <div className="flex items-center gap-0.5 md:gap-2 text-[#1A1A1A]">
                             <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" />
 
-
-                            <Link href="/account" onClick={handleAccountClick} className="hidden md:block hover:scale-110 transition-transform">
+                            {/* Account — desktop only */}
+                            <Link
+                                href="/account"
+                                onClick={handleAccountClick}
+                                className="hidden md:flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors [-webkit-tap-highlight-color:transparent]"
+                            >
                                 {session?.user ? (
                                     <div className="w-6 h-6 rounded-full bg-[#7C9082] flex items-center justify-center text-white text-[11px] font-bold leading-none">
                                         {(session.user.name?.charAt(0) || session.user.email?.charAt(0) || "U").toUpperCase()}
@@ -129,14 +136,25 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                                     <User className="w-5 h-5" />
                                 )}
                             </Link>
-                            <Link href="/account?tab=wishlist" onClick={handleAccountClick} className="hover:scale-110 transition-transform">
-                                <Heart className="w-5 h-5" />
+
+                            {/* Wishlist */}
+                            <Link
+                                href="/account?tab=wishlist"
+                                onClick={handleAccountClick}
+                                className="group flex items-center justify-center w-9 h-9 rounded-full hover:bg-rose-50 active:bg-rose-100 transition-colors [-webkit-tap-highlight-color:transparent]"
+                            >
+                                <Heart className="w-5 h-5 transition-colors group-hover:text-rose-500 group-active:text-rose-600" />
                             </Link>
+
+                            {/* Cart */}
                             {!hideCart && (
-                                <Link href="/cart" className="relative hover:scale-110 transition-transform">
-                                    <ShoppingBag className="w-5 h-5" />
+                                <Link
+                                    href="/cart"
+                                    className="group relative flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#5C7A65]/10 active:bg-[#5C7A65]/20 transition-colors [-webkit-tap-highlight-color:transparent]"
+                                >
+                                    <ShoppingBag className="w-5 h-5 transition-colors group-hover:text-[#5C7A65] group-active:text-[#5C7A65]" />
                                     {cartCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#5C7A65] text-[9px] text-white font-bold">
+                                        <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#5C7A65] text-[9px] text-white font-bold pointer-events-none">
                                             {cartCount > 9 ? "9+" : cartCount}
                                         </span>
                                     )}

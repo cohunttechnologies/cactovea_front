@@ -11,6 +11,7 @@ type FilterSidebarProps = {
     onToggleFilter: (type: "categories" | "colors" | "materials", value: string) => void;
     onPriceChange: (min?: number, max?: number) => void;
     onClearAll: () => void;
+    hideHeader?: boolean;
 };
 
 const priceRanges = [
@@ -20,7 +21,7 @@ const priceRanges = [
     { label: "Above ₹8,000", min: 8000, max: undefined },
 ];
 
-export default function FilterSidebar({ filterOptions, activeFilters, onToggleFilter, onPriceChange, onClearAll }: FilterSidebarProps) {
+export default function FilterSidebar({ filterOptions, activeFilters, onToggleFilter, onPriceChange, onClearAll, hideHeader = false }: FilterSidebarProps) {
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({
         category: true,
         color: false,
@@ -45,17 +46,20 @@ export default function FilterSidebar({ filterOptions, activeFilters, onToggleFi
     return (
         <aside className="w-full md:w-64 shrink-0 pr-0 md:pr-8 mb-8 md:mb-0">
             <div>
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                    <h3 className="font-serif text-xl font-bold text-[#1A1A1A]">Filters</h3>
-                    {hasActiveFilters && (
-                        <button
-                            onClick={onClearAll}
-                            className="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-[#5C7A65] transition-colors"
-                        >
-                            Clear All
-                        </button>
-                    )}
-                </div>
+                {/* Sticky header — hidden on mobile bottom sheet (has its own header) */}
+                {!hideHeader && (
+                    <div className="sticky top-0 z-10 bg-white flex items-center justify-between pt-1 pb-4 mb-6 border-b border-gray-100">
+                        <h3 className="font-serif text-xl font-bold text-[#1A1A1A]">Filters</h3>
+                        {hasActiveFilters && (
+                            <button
+                                onClick={onClearAll}
+                                className="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-[#5C7A65] transition-colors"
+                            >
+                                Clear All
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 <div className="flex flex-col gap-6">
                     {/* Category Filter */}
