@@ -1,4 +1,5 @@
 import { getAllProducts, getProductBySlug } from "@/lib/products";
+import { getProductBySlugDB } from "@/lib/queries/products";
 import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -53,7 +54,9 @@ export async function generateStaticParams() {
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const product = getProductBySlug(slug);
+
+    // Try database first, then fallback to static data
+    const product = await getProductBySlugDB(slug) || getProductBySlug(slug);
 
     if (!product) {
         notFound();

@@ -7,14 +7,20 @@ export function cn(...inputs: ClassValue[]) {
 
 const IMAGEKIT_BASE_URL = "https://ik.imagekit.io/4flx7vh01i";
 
-export function withImageKitUrl(url: string) {
+export function withImageKitUrl(url: string, transform?: string) {
   if (!url) return "";
+  const tr = transform ? `tr:${transform}/` : "";
   if (/^https?:\/\//i.test(url)) {
     try {
       const parsed = new URL(url);
-      if (parsed.hostname === "ik.imagekit.io") return url;
+      if (parsed.hostname === "ik.imagekit.io") {
+        if (!transform) return url;
+        // Insert transform into existing ImageKit URL
+        const path = parsed.pathname.replace(/^\/4flx7vh01i\//, "");
+        return `${IMAGEKIT_BASE_URL}/${tr}${path}`;
+      }
       const pathWithQuery = `${parsed.pathname}${parsed.search}`.replace(/^\/+/, "");
-      return `${IMAGEKIT_BASE_URL}/${pathWithQuery}`;
+      return `${IMAGEKIT_BASE_URL}/${tr}${pathWithQuery}`;
     } catch {
       return url;
     }
@@ -24,5 +30,5 @@ export function withImageKitUrl(url: string) {
   if (url.startsWith("imagekit.io/")) return `https://${url}`;
   if (url.startsWith("/4flx7vh01i/")) return `https://ik.imagekit.io${url}`;
   if (url.startsWith("4flx7vh01i/")) return `https://ik.imagekit.io/${url}`;
-  return `${IMAGEKIT_BASE_URL}/${url.replace(/^\/+/, "")}`;
+  return `${IMAGEKIT_BASE_URL}/${tr}${url.replace(/^\/+/, "")}`;
 }

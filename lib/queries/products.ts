@@ -69,14 +69,19 @@ function buildOrderBy(sort: SortOption = "recommended") {
 }
 
 function mapProduct(product: any): ProductListItem {
-    const basePrice = Number(product.basePrice);
-    const originalPrice = product.originalPrice ? Number(product.originalPrice) : null;
-    const discountPercent = originalPrice && originalPrice > basePrice
-        ? Math.round(((originalPrice - basePrice) / originalPrice) * 100)
+    const variants = product.variants || [];
+    const defaultVariant = variants.find((v: any) => v.isDefault) || variants[0];
+
+    // If 1 variant, use its price; if multiple, use default variant's price; fallback to basePrice
+    const displayPrice = defaultVariant?.price ? Number(defaultVariant.price) : Number(product.basePrice);
+    const displayOriginalPrice = defaultVariant?.originalPrice
+        ? Number(defaultVariant.originalPrice)
+        : (product.originalPrice ? Number(product.originalPrice) : null);
+    const discountPercent = displayOriginalPrice && displayOriginalPrice > displayPrice
+        ? Math.round(((displayOriginalPrice - displayPrice) / displayOriginalPrice) * 100)
         : null;
 
     const productImages = (product.images || []).map((img: any) => withImageKitUrl(img.url));
-    const defaultVariant = product.variants?.find((v: any) => v.isDefault);
     const variantImages = defaultVariant?.images?.map((img: any) => withImageKitUrl(img.url)) || [];
     const images = variantImages.length > 0 ? variantImages : productImages.length > 0 ? productImages : ["/placeholder-product.png"];
 
@@ -84,8 +89,8 @@ function mapProduct(product: any): ProductListItem {
         id: product.slug,
         slug: product.slug,
         name: product.name,
-        price: basePrice,
-        originalPrice,
+        price: displayPrice,
+        originalPrice: displayOriginalPrice,
         discountPercent,
         rating: Number(product.rating).toFixed(1),
         reviewCount: product.reviewCount || 0,
@@ -159,6 +164,63 @@ export async function getProducts(params: ProductQueryParams): Promise<ProductsR
     } catch (error) {
         console.error("getProducts error:", error);
         return { products: [], total: 0, page: 1, pageSize: 6, totalPages: 0 };
+    }
+}
+
+export async function getProductBySlugDB(slug: string) {
+    try {
+        const product = await prisma.product.findUnique({
+            where: { slug },
+            include: {
+                category: true,
+                material: true,
+                occasion: true,
+                pattern: true,
+                closure: true,
+                variants: { include: { images: true } },
+                images: true,
+            },
+        });
+
+        if (!product) return null;
+
+        const basePrice = Number(product.basePrice);
+        const defaultVariant = product.variants?.find((v: any) => v.isDefault) || product.variants?.[0];
+        const originalPrice = defaultVariant?.originalPrice ? Number(defaultVariant.originalPrice) : (product.originalPrice ? Number(product.originalPrice) : null);
+        const discountPercent = originalPrice && originalPrice > basePrice
+            ? Math.round(((originalPrice - basePrice) / originalPrice) * 100)
+            : null;
+
+        const variantImages = defaultVariant?.images?.map((img: any) => withImageKitUrl(img.url, "w-1200,h-1200,fo-auto,q-100,f-webp")) || [];
+        const productImages = (product.images || []).map((img: any) => withImageKitUrl(img.url, "w-1200,h-1200,fo-auto,q-100,f-webp"));
+        const images = variantImages.length > 0 ? variantImages : productImages.length > 0 ? productImages : ["/placeholder-product.png"];
+
+        return {
+            id: product.slug,
+            name: product.name,
+            description: product.description || "",
+            price: defaultVariant?.price ? Number(defaultVariant.price) : basePrice,
+            originalPrice,
+            discountPercent,
+            rating: Number(product.rating).toFixed(1),
+            images,
+            tag: product.tags?.[0] || null,
+            category: { name: product.category?.name || "", slug: product.category?.slug || "" },
+            videoUrl: defaultVariant?.videoUrl || null,
+            variants: (product.variants || []).map((v: any) => ({
+                id: v.id,
+                colorName: v.colorName,
+                colorCode: v.colorCode || "",
+                price: v.price ? Number(v.price) : basePrice,
+                originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
+                images: (v.images || []).map((img: any) => withImageKitUrl(img.url, "w-1200,h-1200,fo-auto,q-100,f-webp")),
+                videoUrl: v.videoUrl || null,
+            })),
+            features: product.features || [],
+        };
+    } catch (error) {
+        console.error("getProductBySlugDB error:", error);
+        return null;
     }
 }
 

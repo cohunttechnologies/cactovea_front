@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { withImageKitUrl } from "@/lib/utils";
 import type { JournalArticle, JournalsResponse } from "@/types/journal";
 
 function getJournalDelegate() {
@@ -40,6 +41,7 @@ export async function getJournals(params?: {
         return {
             articles: journals.map((j: any) => ({
                 ...j,
+                image: j.image ? withImageKitUrl(j.image, "q-90,f-webp") : null,
                 publishedAt: j.publishedAt?.toISOString() || null,
             })),
             total,
@@ -64,6 +66,8 @@ export async function getJournalBySlug(slug: string): Promise<JournalArticle | n
 
         return {
             ...journal,
+            image: journal.image ? withImageKitUrl(journal.image, "q-90,f-webp") : null,
+            ogImage: journal.ogImage ? withImageKitUrl(journal.ogImage, "q-90,f-webp") : null,
             publishedAt: journal.publishedAt?.toISOString() || null,
         };
     } catch (error) {

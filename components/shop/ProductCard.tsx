@@ -79,9 +79,24 @@ export default function ProductCard({ item }: { item: any }) {
                     )}
 
                     {/* Rating — bottom-left on mobile, top-right on desktop */}
-                    <div className="absolute bottom-2 left-2 md:bottom-auto md:left-auto md:top-3 md:right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm z-10">
-                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                        <span className="text-[10px] font-bold text-[#1A1A1A]">{item.rating}</span>
+                    <div className="absolute bottom-2 left-2 md:bottom-auto md:left-auto md:top-3 md:right-3 flex items-center gap-0.5 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm z-10">
+                        {[1, 2, 3, 4, 5].map((star) => {
+                            const rating = parseFloat(item.rating) || 0;
+                            const isFull = star <= Math.floor(rating);
+                            const isHalf = !isFull && star === Math.ceil(rating) && rating % 1 >= 0.3;
+                            return (
+                                <span key={star} className="relative inline-block w-3 h-3">
+                                    <Star className="w-3 h-3 text-gray-300 absolute inset-0" />
+                                    {isFull && <Star className="w-3 h-3 fill-yellow-400 text-yellow-400 absolute inset-0" />}
+                                    {isHalf && (
+                                        <span className="absolute inset-0 overflow-hidden w-[50%]">
+                                            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                        </span>
+                                    )}
+                                </span>
+                            );
+                        })}
+                        <span className="text-[10px] font-bold text-[#1A1A1A] ml-0.5">{item.rating}</span>
                     </div>
 
                     {/* Wishlist — always visible on mobile (top-right), hover-only on desktop (bottom) */}

@@ -73,7 +73,7 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                     Free Shipping on all orders above ₹2499 | Sustainable Luxury
                 </div>
 
-                <div className="w-32 flex justify-end">
+                {/* <div className="w-32 flex justify-end">
                     <div className="flex items-center bg-white rounded-sm px-2 py-0.5 cursor-pointer hover:bg-gray-100 transition-colors group shadow-sm">
                         <Globe className="w-3 h-3 text-[#1A1A1A] mr-1" />
                         <select className="bg-transparent text-[#1A1A1A] text-[10px] font-bold border-none outline-none cursor-pointer uppercase appearance-none pr-1">
@@ -85,7 +85,7 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
                         </select>
                         <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
                     </div>
-                </div>
+                </div> */}
             </div>
 
             {/* 2. MAIN NAVIGATION */}
@@ -104,8 +104,8 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
 
                             <div className="hidden md:flex gap-8 text-xs font-bold tracking-widest uppercase text-[#1A1A1A]">
                                 <Link href="/" className="hover:text-[#5C7A65] transition-colors"><Home className="w-4 h-4" /></Link>
-                                <Link href="/collections/all" className="hover:text-[#5C7A65] transition-colors whitespace-nowrap">Shop All</Link>
-                                <Link href="/collections/office" className="hover:text-[#5C7A65] transition-colors">Office</Link>
+                                {/* <Link href="/collections/all" className="hover:text-[#5C7A65] transition-colors whitespace-nowrap">Shop All</Link>
+                                <Link href="/collections/office" className="hover:text-[#5C7A65] transition-colors">Office</Link> */}
                                 <Link href="/corporate" className="hover:text-[#5C7A65] transition-colors">Corporate</Link>
                                 <Link href="/journal" className="hover:text-[#5C7A65] transition-colors">Journal</Link>
                             </div>
@@ -120,7 +120,7 @@ export default function Navbar({ hideCart }: { hideCart?: boolean } = {}) {
 
                         {/* RIGHT: ICONS */}
                         <div className="flex items-center gap-0.5 md:gap-2 text-[#1A1A1A]">
-                            <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" />
+                            {/* <img src="/peta-vegan-logo.png" alt="PETA" className="hidden md:block h-10 w-auto object-contain mr-2" /> */}
 
                             {/* Account — desktop only */}
                             <Link

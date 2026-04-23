@@ -1,0 +1,49 @@
+============================================================
+  COMMENTED OUT CODE LOG - Cactovea Front
+  Date: 29 March 2026
+  Purpose: Temporarily hidden sections, uncomment when needed
+============================================================
+
+1. PETA Vegan Logo (Top Navbar)
+   File: components/Navbar.tsx
+   Line: 123
+   What: PETA approved vegan logo image in navbar
+   Code: <img src="/peta-vegan-logo.png" alt="PETA" ... />
+
+2. Currency Dropdown (Top Bar)
+   File: components/Navbar.tsx
+   Lines: 76-88
+   What: INR/USD/EUR/GBP/AED currency selector in top announcement bar
+   Code: <div className="w-32 flex justify-end">...</div>
+
+3. Shop All & Office Menu Links (Navbar)
+   File: components/Navbar.tsx
+   Lines: 107-108
+   What: "Shop All" and "Office" navigation links in main menu
+   Code: <Link href="/collections/all">Shop All</Link>
+         <Link href="/collections/office">Office</Link>
+
+4. Curated Collection Section (Homepage)
+   File: app/(shop)/page.tsx
+   Line: 31
+   What: CategoryShowcase component - "Curated Collection" with Woman/Man/Combo tabs
+   Code: <CategoryShowcase />
+
+5. Iconic Collections for Woman Section (Homepage)
+   File: app/(shop)/page.tsx
+   Line: 32
+   What: IconicCollections component - "Iconic Collections for Woman" grid
+   Code: <IconicCollections />
+
+6. Spotlight / Desert Edit Section (Homepage)
+   File: app/(shop)/page.tsx
+   Line: 34
+   What: Spotlight component - "The Desert Edit" collection section
+   Code: <Spotlight />
+
+============================================================
+  HOW TO UNCOMMENT:
+  - Open the file mentioned above
+  - Go to the line number
+  - Remove {/* and */} around the code
+============================================================

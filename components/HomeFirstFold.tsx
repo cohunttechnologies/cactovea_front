@@ -138,7 +138,7 @@ export default function HomeFirstFold({ featuredProducts }: HomeFirstFoldProps) 
                     {hasSlider && (
                         <div className="md:w-1/2 relative mt-10 md:mt-0 w-full">
                             <div
-                                className="relative aspect-square md:aspect-4/3 bg-[#F0F0F0] rounded-4xl overflow-hidden group touch-pan-y"
+                                className="relative aspect-square md:aspect-4/3 bg-white rounded-4xl overflow-hidden group touch-pan-y"
                                 onTouchStart={onTouchStart}
                                 onTouchMove={onTouchMove}
                                 onTouchEnd={onTouchEnd}
@@ -155,24 +155,10 @@ export default function HomeFirstFold({ featuredProducts }: HomeFirstFoldProps) 
                                             fill
                                             priority
                                             sizes="(max-width: 768px) 100vw, 50vw"
-                                            className="object-cover mix-blend-multiply"
+                                            className="object-contain mix-blend-multiply"
                                         />
                                     </Link>
                                 </div>
-
-                                {/* Floating Info Card (Clickable) */}
-                                <motion.div
-                                    key={`info-${currentSlide}`}
-                                    initial={{ opacity: 0, x: 20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.3 }}
-                                    className="absolute bottom-8 right-8 bg-white/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-37.5 cursor-pointer hover:bg-white transition-colors z-30"
-                                    onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
-                                >
-                                    <p className="text-xs text-gray-500 font-bold uppercase mb-1">{heroProducts[currentSlide].tag}</p>
-                                    <p className="font-serif font-bold text-[#1A1A1A]">{heroProducts[currentSlide].name}</p>
-                                    <p className="text-sm font-medium text-[#7C9082]">{heroProducts[currentSlide].price}</p>
-                                </motion.div>
 
                                 {/* Navigation Arrows (Hidden initially, Visible on Hover) */}
                                 {hasMultipleSlides && (
@@ -188,6 +174,23 @@ export default function HomeFirstFold({ featuredProducts }: HomeFirstFoldProps) 
 
 
                             </div>
+
+                            {/* Product Info Card (Below Image) */}
+                            <motion.div
+                                key={`info-${currentSlide}`}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.3 }}
+                                className="mt-4 bg-white px-5 py-3 rounded-full shadow-sm border cursor-pointer hover:shadow-md transition-all flex items-center gap-3 w-fit mx-auto"
+                                onClick={() => window.location.href = `/${heroProducts[currentSlide].id}`}
+                            >
+                                <div className="min-w-0">
+                                    <p className="text-[10px] text-[#7C9082] font-bold uppercase tracking-wider">{heroProducts[currentSlide].tag}</p>
+                                    <p className="font-serif font-bold text-[#1A1A1A] text-sm truncate max-w-[200px]">{heroProducts[currentSlide].name.split('|')[0].trim()}</p>
+                                </div>
+                                <div className="text-sm font-semibold text-[#1A1A1A] whitespace-nowrap border-l pl-3 border-gray-200">{heroProducts[currentSlide].price}</div>
+                                <ArrowUpRight className="w-4 h-4 text-gray-400 shrink-0" />
+                            </motion.div>
 
                             {/* Pagination Dots (Below Slider) */}
                             <div className="flex justify-center gap-2 mt-4">

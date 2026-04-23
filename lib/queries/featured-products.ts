@@ -27,6 +27,10 @@ export async function getFeaturedProducts(): Promise<FeaturedProductItem[]> {
               take: 1,
               select: { url: true },
             },
+            variants: {
+              take: 1,
+              select: { price: true },
+            },
           },
         },
         variant: {
@@ -43,10 +47,9 @@ export async function getFeaturedProducts(): Promise<FeaturedProductItem[]> {
     });
 
     return featured.map((item: any) => {
-      const image = withImageKitUrl(
-        item.variant?.images?.[0]?.url || item.product?.images?.[0]?.url || ""
-      );
-      const price = item.variant?.price ?? item.product?.basePrice ?? 0;
+      const rawUrl = item.variant?.images?.[0]?.url || item.product?.images?.[0]?.url || "";
+      const image = withImageKitUrl(rawUrl, "q-90,f-webp");
+      const price = item.variant?.price || item.product?.variants?.[0]?.price || item.product?.basePrice || 0;
 
       return {
         id: item.product?.slug || "",

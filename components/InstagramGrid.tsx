@@ -12,7 +12,7 @@ export default function InstagramGrid() {
         <section className="py-20 bg-background">
             <div className="container mx-auto px-4 mb-10 text-center">
                 <Instagram className="w-8 h-8 mx-auto mb-4 text-primary" />
-                <h2 className="text-3xl font-serif font-bold mb-2">@Cactovea</h2>
+                <a href="https://www.instagram.com/cactovea" target="_blank" rel="noopener noreferrer"><h2 className="text-3xl font-serif font-bold mb-2 hover:underline">@Cactovea</h2></a>
                 <p className="text-muted-foreground">Join our community of conscious creators.</p>
             </div>
 

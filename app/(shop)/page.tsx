@@ -9,6 +9,8 @@ import IconicCollections from "@/components/IconicCollections";
 import { getFeaturedProducts } from "@/lib/queries/featured-products";
 import { getPageSeo } from "@/lib/queries/seo";
 import type { Metadata } from "next";
+import ProductLaunch from "@/components/ProductLaunch";
+import ComingSoonSlider from "@/components/ComingSoonSlider";
 
 export const revalidate = 60;
 
@@ -28,10 +30,12 @@ export default async function Home() {
   return (
     <div>
       <HomeFirstFold featuredProducts={featuredProducts} />
-      <CategoryShowcase />
-      <IconicCollections />
+      {/* <CategoryShowcase /> */}
+      {/* <IconicCollections /> */}
+      <ProductLaunch />
+      <ComingSoonSlider />
       <ProcessStory />
-      <Spotlight />
+      {/* <Spotlight /> */}
       <InstagramGrid />
     </div>
   );
